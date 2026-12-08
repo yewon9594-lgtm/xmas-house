@@ -1,0 +1,3097 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>에너지 절약형 스마트 크리스마스 하우스 3D 시뮬레이터</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .crimson-header {
+      background: linear-gradient(90deg, #6e0d12 0%, #a8181e 35%, #8f1419 70%, #5c0b10 100%);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .piano-key {
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .piano-key:active {
+      transform: translateY(2px);
+    }
+    @keyframes activeBlockPulse {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.8); }
+      50% { box-shadow: 0 0 0 5px rgba(234, 179, 8, 0.25); }
+    }
+    .running-block {
+      animation: activeBlockPulse 0.8s infinite;
+      background-color: #fef9c3 !important;
+      border-color: #eab308 !important;
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .fan-spin-icon {
+      animation: spinSlow 0.7s linear infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col lg:h-screen lg:overflow-hidden">
+
+  <!-- ==================== 상단 크림슨 헤더 바 ==================== -->
+  <header class="crimson-header text-white px-4 sm:px-6 py-2.5 shadow-lg flex flex-wrap items-center justify-between gap-3 shrink-0 z-20 border-b-2 border-[#f5c242]/65">
+    <!-- 좌측 배지 + 과목 부제 + 메인 타이틀 -->
+    <div class="space-y-1">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="bg-[#f5c242] text-[#1f2937] text-[11px] sm:text-xs font-extrabold px-2.5 py-0.5 rounded-full shadow-sm tracking-tight">
+          인공지능과피지컬컴퓨팅의기초
+        </span>
+        <span class="text-white/95 text-xs sm:text-[13px] font-bold tracking-tight">
+          정보 · 기술가정 · 과학 융합 프로젝트
+        </span>
+      </div>
+      <h1 class="text-base sm:text-xl font-black tracking-tight text-white flex items-center gap-1.5">
+        <span>🎄</span>
+        <span>에너지 절약형 스마트 크리스마스 하우스 3D 시뮬레이터</span>
+      </h1>
+    </div>
+
+    <!-- 우측 환경 토글 & 전체 아두이노(.ino) 코드 복사 버튼 -->
+    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+      <button id="btnToggleNight" type="button" class="bg-slate-900/55 hover:bg-slate-900/75 text-white text-xs font-bold px-3 py-2 rounded-xl border border-white/20 transition flex items-center gap-1.5 shadow-sm">
+        <span id="nightIcon">🌙</span>
+        <span id="nightLabel">밤 소등 모드</span>
+      </button>
+      <button id="btnToggleSnow" type="button" class="bg-sky-500/30 hover:bg-sky-500/45 text-white text-xs font-bold px-3 py-2 rounded-xl border border-sky-200/35 transition flex items-center gap-1.5 shadow-sm">
+        <span>❄️</span>
+        <span id="snowLabel">함박눈 ON</span>
+      </button>
+      <button id="btnToggleSound" type="button" class="bg-emerald-500/30 hover:bg-emerald-500/45 text-white text-xs font-bold px-3 py-2 rounded-xl border border-emerald-200/35 transition flex items-center gap-1.5 shadow-sm">
+        <span id="soundIcon">🔊</span>
+        <span id="soundLabel">소리 ON</span>
+      </button>
+      <button id="btnCopyInoHeader" type="button" class="bg-[#f5c242] hover:bg-[#fbd060] active:scale-[0.99] text-slate-950 text-xs sm:text-sm font-black px-3.5 py-2 rounded-xl shadow-md transition flex items-center gap-1.5 border border-amber-200">
+        <span>📄</span>
+        <span>전체 아두이노(.ino) 코드 복사</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== 메인 레이아웃 (좌 3D 뷰포트 / 우 3단계 탭 패널) ==================== -->
+  <main class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-y-auto lg:overflow-hidden">
+
+    <!-- 좌측: 3D 레이저 커팅 MDF 스마트 하우스 뷰어 -->
+    <section class="relative w-full lg:w-[57%] xl:w-[58%] h-[390px] sm:h-[470px] lg:h-full bg-[#182232] shrink-0 select-none overflow-hidden border-b lg:border-b-0 lg:border-r border-slate-300">
+      <div id="canvasContainer" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+      <!-- 좌상단 플로팅 조작 안내 HUD & 시점 초기화 버튼 -->
+      <div class="absolute top-3.5 left-3.5 right-3.5 flex flex-wrap items-center gap-2 pointer-events-none">
+        <div class="bg-[#0f172a]/85 backdrop-blur-md text-slate-100 text-xs font-bold px-3.5 py-2 rounded-full border border-white/10 shadow-md pointer-events-auto flex items-center gap-1.5">
+          <span>🖱️</span>
+          <span>드래그: 회전 · 휠: 확대/축소 · 부품 클릭: 직접 켜기/끄기</span>
+        </div>
+        <button id="btnResetCamera" type="button" class="bg-white hover:bg-slate-100 active:scale-95 text-slate-800 text-xs font-extrabold px-3.5 py-2 rounded-full shadow-md transition pointer-events-auto flex items-center gap-1.5">
+          <span class="text-sky-600">🔄</span>
+          <span>시점 초기화</span>
+        </button>
+      </div>
+
+      <!-- 시뮬레이션 실행 중 배지 -->
+      <div id="simRunningBadge" class="hidden absolute top-16 left-3.5 bg-[#f5c242] text-slate-950 text-xs font-black px-3.5 py-1.5 rounded-full shadow-lg flex items-center gap-2 border border-amber-200">
+        <span class="w-2 h-2 rounded-full bg-red-600 animate-ping"></span>
+        <span id="simRunningText">⭐ 슬롯 3 실행 중...</span>
+      </div>
+
+      <!-- 좌하단 플로팅 하드웨어 핀 상태 바 -->
+      <div class="absolute bottom-3.5 left-3.5 max-w-[calc(100%-1.75rem)] bg-[#0f172a]/88 backdrop-blur-md px-3 py-2 rounded-2xl border border-white/10 shadow-xl flex flex-wrap items-center gap-2 text-xs">
+        <button type="button" onclick="togglePinFromHud(4)" class="bg-[#1e293b]/90 hover:bg-[#283548] px-2.5 py-1.5 rounded-xl border border-white/5 flex items-center gap-1.5 transition">
+          <span>💡</span>
+          <span class="text-slate-100 font-bold">4번 거실등</span>
+          <span id="hudBadge4" class="px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 font-mono text-[11px] font-extrabold">LOW</span>
+        </button>
+        <button type="button" onclick="togglePinFromHud(5)" class="bg-[#1e293b]/90 hover:bg-[#283548] px-2.5 py-1.5 rounded-xl border border-white/5 flex items-center gap-1.5 transition">
+          <span>🌲</span>
+          <span class="text-slate-100 font-bold">5번 가로등</span>
+          <span id="hudBadge5" class="px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 font-mono text-[11px] font-extrabold">LOW</span>
+        </button>
+        <button type="button" onclick="togglePinFromHud(6)" class="bg-[#1e293b]/90 hover:bg-[#283548] px-2.5 py-1.5 rounded-xl border border-white/5 flex items-center gap-1.5 transition">
+          <span id="hudFanIcon" class="inline-block">🌀</span>
+          <span class="text-slate-100 font-bold">6번 선풍기</span>
+          <span id="hudBadge6" class="px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 font-mono text-[11px] font-extrabold">LOW</span>
+        </button>
+        <button type="button" onclick="togglePinFromHud(7)" class="bg-[#1e293b]/90 hover:bg-[#283548] px-2.5 py-1.5 rounded-xl border border-white/5 flex items-center gap-1.5 transition">
+          <span>🔔</span>
+          <span class="text-slate-100 font-bold">7번 부저</span>
+          <span id="hudBadge7" class="px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 font-mono text-[11px] font-extrabold">noTone</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 우측: 3단계 탭 컨트롤 패널 -->
+    <section class="w-full lg:w-[43%] xl:w-[42%] flex flex-col bg-white min-h-0 lg:h-full">
+
+      <!-- 상단 3단계 탭 네비게이션 -->
+      <nav class="grid grid-cols-3 bg-slate-100 p-1.5 gap-1.5 border-b border-slate-200 shrink-0">
+        <button type="button" data-tab="tab1" class="tab-nav-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-white text-[#991b1b] shadow-sm border border-red-200">
+          <span class="tab-num w-5 h-5 rounded-full bg-[#991b1b] text-white text-[11px] flex items-center justify-center font-black">1</span>
+          <span>1. 수동 핀 제어</span>
+        </button>
+        <button type="button" data-tab="tab2" class="tab-nav-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:bg-white/70">
+          <span class="tab-num w-5 h-5 rounded-full bg-slate-400 text-white text-[11px] flex items-center justify-center font-black">2</span>
+          <span>2. 내가 추가할 점!</span>
+        </button>
+        <button type="button" data-tab="tab3" class="tab-nav-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:bg-white/70">
+          <span class="tab-num w-5 h-5 rounded-full bg-slate-400 text-white text-[11px] flex items-center justify-center font-black">3</span>
+          <span>3. 기능 설정 빌더</span>
+        </button>
+      </nav>
+
+      <!-- 탭 내부 스크롤 컨테이너 -->
+      <div class="flex-1 overflow-y-auto p-4 space-y-4">
+
+        <!-- ==================== [TAB 1] 1. 수동 핀 제어 ==================== -->
+        <div id="tab1" class="tab-content space-y-3">
+          <div class="bg-red-50/75 border border-red-200 rounded-2xl p-3.5">
+            <h2 class="text-sm font-extrabold text-red-950 flex items-center gap-1.5">
+              <span>🕹️</span>
+              <span>STEP 1. 4·5·6·7번 장치를 하나씩 직접 켜고 꺼보세요!</span>
+            </h2>
+            <p class="text-xs text-red-900/90 mt-1 leading-relaxed">
+              3D 하우스의 부품을 직접 클릭하거나 아래 ON/OFF 버튼을 눌러 동작을 확인해 보세요. 일일이 손으로 켜고 끌 때 어떤 점이 불편하고 전기가 낭비되나요?
+            </p>
+          </div>
+
+          <div class="space-y-2.5">
+            <!-- 4번 거실등 -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div id="manualIcon4" class="w-11 h-11 rounded-2xl bg-slate-100 flex items-center justify-center text-2xl transition shrink-0">💡</div>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[11px] font-extrabold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-md">Pin 4</span>
+                    <h3 class="text-sm font-extrabold text-slate-900">4번 거실등 (집 내부 LED)</h3>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-0.5">시리얼 키: <code class="font-bold text-slate-700">'a'</code> 켜기(HIGH) / <code class="font-bold text-slate-700">'b'</code> 끄기(LOW)</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="manualControl(4, true)" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-sm transition">ON 켜기</button>
+                <button type="button" onclick="manualControl(4, false)" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-200 hover:bg-slate-300 text-slate-700 transition">OFF 끄기</button>
+              </div>
+            </div>
+
+            <!-- 5번 가로등 -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div id="manualIcon5" class="w-11 h-11 rounded-2xl bg-slate-100 flex items-center justify-center text-2xl transition shrink-0">🌲</div>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[11px] font-extrabold bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded-md">Pin 5</span>
+                    <h3 class="text-sm font-extrabold text-slate-900">5번 가로등 (MDF 타워 4단 조명)</h3>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-0.5">시리얼 키: <code class="font-bold text-slate-700">'c'</code> 켜기(HIGH) / <code class="font-bold text-slate-700">'d'</code> 끄기(LOW)</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="manualControl(5, true)" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-500 hover:bg-emerald-400 text-white shadow-sm transition">ON 켜기</button>
+                <button type="button" onclick="manualControl(5, false)" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-200 hover:bg-slate-300 text-slate-700 transition">OFF 끄기</button>
+              </div>
+            </div>
+
+            <!-- 6번 선풍기 (3D 시뮬레이터 전용 체험 카드) -->
+            <div class="bg-sky-50/60 border border-sky-200 rounded-2xl p-3 shadow-sm space-y-2">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div id="manualIcon6" class="w-11 h-11 rounded-2xl bg-white border border-sky-200 flex items-center justify-center text-2xl transition shrink-0">🌀</div>
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="text-[11px] font-extrabold bg-sky-200 text-sky-950 px-2 py-0.5 rounded-md">Pin 6</span>
+                      <h3 class="text-sm font-extrabold text-slate-900">6번 선풍기 (빨간 프로펠러)</h3>
+                      <span class="text-[10px] font-extrabold bg-sky-600 text-white px-2 py-0.5 rounded-full">3D 시뮬레이터 전용 체험</span>
+                    </div>
+                    <p class="text-[11px] text-sky-900 font-semibold mt-0.5">
+                      ※ 3D 시뮬레이터 전용 체험 (실제 키트 제작인 2·3번 탭에서는 불빛·소리만 제어)
+                    </p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="manualControl(6, true)" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-sky-600 hover:bg-sky-500 text-white shadow-sm transition">ON 켜기</button>
+                  <button type="button" onclick="manualControl(6, false)" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-200 hover:bg-slate-300 text-slate-700 transition">OFF 끄기</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 7번 피에조 부저 -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div id="manualIcon7" class="w-11 h-11 rounded-2xl bg-slate-100 flex items-center justify-center text-2xl transition shrink-0">🔔</div>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[11px] font-extrabold bg-rose-100 text-rose-900 px-2 py-0.5 rounded-md">Pin 7</span>
+                    <h3 class="text-sm font-extrabold text-slate-900">7번 피에조 부저 (경보음 테스트)</h3>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-0.5">시리얼 키: <code class="font-bold text-slate-700">'g'</code> 경보음 켜기 / <code class="font-bold text-slate-700">'h'</code> 끄기(noTone)</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="manualControl(7, true)" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-rose-500 hover:bg-rose-400 text-white shadow-sm transition">ON 켜기</button>
+                <button type="button" onclick="manualControl(7, false)" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-200 hover:bg-slate-300 text-slate-700 transition">OFF 끄기</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2.5">
+            <p class="text-xs font-bold text-slate-700 text-center">
+              💡 하나씩 켜고 끄는 불편함을 확인했다면 <strong>2번 탭</strong>으로 이동하세요!
+            </p>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <button type="button" onclick="resetAllPins()" class="px-3.5 py-2.5 rounded-xl text-xs font-extrabold bg-slate-200 hover:bg-slate-300 text-slate-800 transition">
+                🔄 전체 끄기
+              </button>
+              <button type="button" onclick="switchTab('tab2')" class="flex-1 sm:flex-none bg-[#991b1b] hover:bg-[#7f1d1d] text-white text-xs sm:text-sm font-extrabold px-4 py-2.5 rounded-xl shadow-sm transition flex items-center justify-center gap-1.5">
+                <span>2. 내가 추가할 점! 이동</span>
+                <span>➔</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== [TAB 2] 2. 내가 추가할 점! ==================== -->
+        <div id="tab2" class="tab-content hidden space-y-3.5">
+          <div class="bg-amber-50 border border-amber-300 rounded-2xl p-3.5">
+            <h2 class="text-xs sm:text-sm font-extrabold text-amber-950 flex items-center gap-1.5">
+              <span>🤝</span>
+              <span>모둠별 협력 설계 (1~5모둠 · 모둠당 4~5명)</span>
+            </h2>
+            <p class="text-xs text-amber-900 mt-1 leading-relaxed">
+              • 모둠 안에서 <strong>기능 테마가 겹치지 않도록</strong> 아래 현황판을 보고 서로 다른 테마(불빛·소리·시간 제어)를 골라 보세요!<br/>
+              • 키트나 노트북이 안 되는 친구는 옆 모둠원과 함께 고민하고 이름을 나란히 적어도 좋습니다.
+            </p>
+          </div>
+
+          <!-- 입력 카드 -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <div class="sm:col-span-8">
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">1. 모둠 선택 (모둠당 4~5명)</label>
+                <div class="grid grid-cols-5 gap-1" id="groupButtonsWrap">
+                  <button type="button" data-group="1모둠" class="group-btn py-2 px-1 rounded-xl text-xs font-extrabold border transition whitespace-nowrap">1모둠</button>
+                  <button type="button" data-group="2모둠" class="group-btn py-2 px-1 rounded-xl text-xs font-extrabold border transition whitespace-nowrap">2모둠</button>
+                  <button type="button" data-group="3모둠" class="group-btn py-2 px-1 rounded-xl text-xs font-extrabold border transition whitespace-nowrap">3모둠</button>
+                  <button type="button" data-group="4모둠" class="group-btn py-2 px-1 rounded-xl text-xs font-extrabold border transition whitespace-nowrap">4모둠</button>
+                  <button type="button" data-group="5모둠" class="group-btn py-2 px-1 rounded-xl text-xs font-extrabold border transition whitespace-nowrap">5모둠</button>
+                </div>
+              </div>
+              <div class="sm:col-span-4">
+                <label for="studentNameInput" class="block text-xs font-extrabold text-slate-700 mb-1">2. 이름 입력</label>
+                <input id="studentNameInput" type="text" maxlength="20" placeholder="예: 김신현" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-red-600" />
+              </div>
+            </div>
+
+            <!-- [우리 모둠 테마 현황판] -->
+            <div class="bg-white border border-slate-200 rounded-xl p-2.5 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                <span id="groupStatusHeader" class="text-xs font-extrabold text-slate-800">📊 우리 모둠(1모둠) 테마 현황판</span>
+                <span id="groupMemberCountBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">현재 1모둠: 0건 / 4~5명</span>
+              </div>
+              <div id="groupThemeStatusList" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-[11px]"></div>
+            </div>
+
+            <!-- 3. 기능 테마 선택 -->
+            <div>
+              <label class="block text-xs font-extrabold text-slate-700 mb-1">3. 기능 테마 선택 (불빛 4·5번 &amp; 소리 7번 활용)</label>
+              <div id="themeChoiceGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5"></div>
+              <div id="customThemeBox" class="hidden mt-2">
+                <input id="customThemeInput" type="text" maxlength="22" placeholder="기타 테마명을 직접 입력하세요 (예: 심야 취침 무드등, 산타 환영 벨)" class="w-full px-3 py-2 rounded-xl border border-violet-300 bg-violet-50/50 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-violet-500" />
+              </div>
+            </div>
+
+            <!-- 4. 내가 만들 스마트 기능 설명 + [보드 등록] -->
+            <div>
+              <label for="ideaDescInput" class="block text-xs font-extrabold text-slate-700 mb-1">4. 내가 만들 스마트 기능 설명</label>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input id="ideaDescInput" type="text" maxlength="110" placeholder="예: 외출 알림음을 울린 뒤 거실등은 즉시 끄고, 가로등은 2초 뒤 자동 소등해 전기를 아껴요!" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-red-600" />
+                <button id="btnRegisterBoard" type="button" class="bg-[#991b1b] hover:bg-[#7f1d1d] text-white text-xs font-extrabold px-4 py-2.5 rounded-xl shadow-sm transition shrink-0">
+                  📌 보드 등록
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 공유 보드 모아보기 필터 -->
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <h3 class="text-xs sm:text-sm font-extrabold text-slate-900">📋 학급 실시간 공유 보드</h3>
+                <span id="boardTotalBadge" class="text-[11px] font-extrabold bg-red-100 text-red-800 px-2 py-0.5 rounded-full">0건</span>
+                <span id="firebaseSyncStatus" class="text-[10px] font-bold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">연결 중...</span>
+              </div>
+
+              <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+                <button type="button" data-view="all" class="view-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-white text-[#991b1b] shadow-sm">전체 보기</button>
+                <button type="button" data-view="group" class="view-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900">모둠별 모아보기</button>
+                <button type="button" data-view="theme" class="view-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900">기능별 모아보기</button>
+              </div>
+            </div>
+
+            <div id="quickFilterChips" class="hidden flex flex-wrap items-center gap-1.5 bg-slate-50 p-2 rounded-xl border border-slate-200"></div>
+            <div id="sharedBoardList" class="space-y-2.5 min-h-[120px]"></div>
+          </div>
+
+          <div class="flex justify-end pt-1">
+            <button type="button" onclick="switchTab('tab3')" class="bg-[#991b1b] hover:bg-[#7f1d1d] text-white text-xs sm:text-sm font-extrabold px-4 py-2.5 rounded-xl shadow-sm transition flex items-center gap-1.5">
+              <span>3. 기능 설정 빌더에서 코드 조립하기</span>
+              <span>➔</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ==================== [TAB 3] 3. 기능 설정 빌더 ==================== -->
+        <div id="tab3" class="tab-content hidden space-y-3.5">
+          <div class="bg-slate-900 text-white rounded-2xl p-3.5">
+            <h2 class="text-xs sm:text-sm font-extrabold flex items-center gap-1.5 text-amber-300">
+              <span>🛠️</span>
+              <span>STEP 3. 나만의 스마트 기능 빌더 (개인 독립 공간)</span>
+            </h2>
+            <p class="text-[11px] text-slate-200 mt-1 leading-relaxed">
+              🔒 내 PC에만 독립 저장되어 친구 코드와 섞이지 않습니다. <code class="text-amber-300 font-bold">예시 1·2</code>는 참고만 하고 <strong>⭐ 슬롯 3</strong>에 불빛(4·5번)과 소리(7번), 대기 시간을 자유롭게 조립하세요!
+            </p>
+          </div>
+
+          <!-- 상단 슬롯 선택 -->
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-slot="slot1" class="slot-select-btn p-2.5 rounded-xl border text-left transition">
+              <div class="text-[10px] font-bold text-slate-500">예시 1 (시리얼 '1')</div>
+              <div class="text-xs font-extrabold text-slate-800 mt-0.5">절전 타이머</div>
+            </button>
+            <button type="button" data-slot="slot2" class="slot-select-btn p-2.5 rounded-xl border text-left transition">
+              <div class="text-[10px] font-bold text-slate-500">예시 2 (시리얼 '2')</div>
+              <div class="text-xs font-extrabold text-slate-800 mt-0.5">징글벨 &amp; 조명쇼</div>
+            </button>
+            <button type="button" data-slot="slot3" class="slot-select-btn p-2.5 rounded-xl border-2 text-left transition">
+              <div class="text-[10px] font-extrabold text-amber-700">⭐ 슬롯 3 (시리얼 '3')</div>
+              <div class="text-xs font-black text-slate-950 mt-0.5">내 기능 제작</div>
+            </button>
+          </div>
+
+          <!-- 참고용 예시 배너 -->
+          <div id="presetNoticeBanner" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="text-amber-950 font-semibold">👀 참고용 예시입니다. <strong class="font-extrabold">▶ 3D 실행</strong>으로 확인하거나 슬롯 3으로 복사해 수정하세요.</span>
+            <button type="button" onclick="clonePresetToSlot3()" class="bg-white hover:bg-amber-100 text-amber-950 border border-amber-400 font-extrabold px-2.5 py-1.5 rounded-lg transition">
+              ⭐ 슬롯 3으로 복사하기
+            </button>
+          </div>
+
+          <!-- ⭐ 슬롯 3 블록 추가 빌더 (선풍기 제외) -->
+          <div id="slot3BuilderBox" class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-800">장치 및 동작 선택</span>
+              <span class="text-[11px] text-slate-500 font-semibold">4번 거실등 · 5번 가로등 · 7번 부저 · 시간 대기</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5" id="deviceTabButtons">
+              <button type="button" data-device="pin4" class="device-pick-btn py-2 px-2 rounded-xl text-xs font-extrabold border transition">💡 4번 거실등</button>
+              <button type="button" data-device="pin5" class="device-pick-btn py-2 px-2 rounded-xl text-xs font-extrabold border transition">🌲 5번 가로등</button>
+              <button type="button" data-device="pin7" class="device-pick-btn py-2 px-2 rounded-xl text-xs font-extrabold border transition">🔔 7번 부저</button>
+              <button type="button" data-device="delay" class="device-pick-btn py-2 px-2 rounded-xl text-xs font-extrabold border transition">⏱️ 시간 대기</button>
+            </div>
+
+            <!-- 옵션 패널 A: 4번 거실등 / 5번 가로등 -->
+            <div id="optPanelLed" class="bg-white border border-slate-200 rounded-xl p-3 space-y-2.5">
+              <div class="text-xs font-bold text-slate-700" id="ledOptionTitle">💡 4번 거실등 상태 선택</div>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="btnLedHigh" onclick="selectLedState('HIGH')" class="py-2.5 px-3 rounded-xl text-xs font-extrabold border-2 border-amber-400 bg-amber-50 text-amber-950 transition">
+                  ☀️ 켜기 (HIGH)
+                </button>
+                <button type="button" id="btnLedLow" onclick="selectLedState('LOW')" class="py-2.5 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 transition">
+                  🌑 끄기 (LOW · 절전)
+                </button>
+              </div>
+            </div>
+
+            <!-- 옵션 패널 B: 7번 부저 -->
+            <div id="optPanelBuzzer" class="hidden bg-white border border-slate-200 rounded-xl p-3 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                <span class="text-xs font-extrabold text-slate-800">🎹 계이름 피아노 건반 (클릭 시 미리듣기)</span>
+                <button type="button" onclick="selectBuzzerMuteMode()" id="btnModeNoTone" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                  🔇 소리 끄기 (noTone)
+                </button>
+              </div>
+              <div id="pianoKeyboardGrid" class="grid grid-cols-4 sm:grid-cols-6 gap-1.5"></div>
+              <div id="buzzerDurationRow" class="pt-1 space-y-2 border-t border-slate-100">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-slate-700">연주 시간:</span>
+                  <div class="flex flex-wrap gap-1" id="noteDurationButtons">
+                    <button type="button" data-dur="250" class="dur-btn px-2.5 py-1 rounded-lg text-xs font-extrabold border">0.25초</button>
+                    <button type="button" data-dur="500" class="dur-btn px-2.5 py-1 rounded-lg text-xs font-bold border">0.5초</button>
+                    <button type="button" data-dur="1000" class="dur-btn px-2.5 py-1 rounded-lg text-xs font-bold border">1초</button>
+                    <button type="button" data-dur="0" class="dur-btn px-2.5 py-1 rounded-lg text-xs font-bold border">계속 울림</button>
+                  </div>
+                </div>
+                <label id="articulationWrap" class="flex items-center gap-1.5 text-[11px] text-slate-600 font-semibold cursor-pointer">
+                  <input id="chkArticulation" type="checkbox" checked class="rounded text-red-700 focus:ring-red-600" />
+                  <span>음 끝날 때 자동 끊기 (<code class="text-rose-700 font-bold">noTone(7); delay(50);</code> — 같은 음 반복 시 구분!)</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- 옵션 패널 C: 시간 대기(delay) -->
+            <div id="optPanelDelay" class="hidden bg-white border border-slate-200 rounded-xl p-3 space-y-2.5">
+              <div class="text-xs font-bold text-slate-700">⏱️ 대기할 시간 선택 (<code class="text-indigo-700">delay</code>)</div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="setDelaySecPreset(0.2)" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200">0.2초</button>
+                <button type="button" onclick="setDelaySecPreset(0.5)" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200">0.5초</button>
+                <button type="button" onclick="setDelaySecPreset(1)" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200">1초</button>
+                <button type="button" onclick="setDelaySecPreset(2)" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200">2초</button>
+                <button type="button" onclick="setDelaySecPreset(3)" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200">3초</button>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <label for="delaySecInput" class="text-xs font-bold text-slate-600">직접 입력:</label>
+                <input id="delaySecInput" type="number" min="0.05" max="60" step="0.1" value="1" class="w-24 px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-extrabold" />
+                <span class="text-xs text-slate-700 font-bold">초</span>
+                <span id="delayConvertedMsLabel" class="text-[11px] font-mono text-indigo-700 font-bold">(= delay(1000);)</span>
+              </div>
+            </div>
+
+            <button id="btnAddActionBlock" type="button" class="w-full bg-[#991b1b] hover:bg-[#7f1d1d] active:scale-[0.99] text-white text-xs sm:text-sm font-extrabold py-2.5 rounded-xl shadow-sm transition flex items-center justify-center gap-1.5">
+              <span>+ 추가</span>
+              <span id="addPreviewHint" class="text-amber-200 font-normal text-xs">(4번 거실등 켜기)</span>
+            </button>
+          </div>
+
+          <!-- 실행/정지 및 전체 비우기 -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <button id="btnRun3D" type="button" onclick="runActiveSlotSimulation()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-extrabold px-4 py-2.5 rounded-xl shadow-sm transition flex items-center gap-1.5">
+                <span>▶</span>
+                <span id="btnRun3DText">⭐ 슬롯 3 3D 실행</span>
+              </button>
+              <button id="btnStop3D" type="button" onclick="stopActiveSimulation()" class="hidden bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-extrabold px-4 py-2.5 rounded-xl shadow-sm transition flex items-center gap-1.5">
+                <span>⏹</span>
+                <span>정지</span>
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="blockTotalLabel" class="text-xs font-bold text-slate-500">총 0단계</span>
+              <button id="btnClearBlocks" type="button" onclick="askClearSlot3()" class="text-xs font-bold text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg border border-rose-200 transition">
+                전체 비우기
+              </button>
+            </div>
+          </div>
+
+          <div id="blockListContainer" class="space-y-1.5"></div>
+
+          <!-- 실시간 아두이노(.ino) 코드 미리보기 & 복사 -->
+          <div class="border border-slate-200 rounded-2xl overflow-hidden bg-slate-950">
+            <div class="px-3.5 py-2.5 bg-slate-900 flex items-center justify-between gap-2">
+              <button type="button" onclick="toggleLiveCodeDrawer()" class="text-xs font-extrabold text-amber-300 flex items-center gap-1.5 hover:text-amber-200">
+                <span id="codeDrawerArrow">▼</span>
+                <span>아두이노(.ino) 코드 미리보기 (핀 4·5·7 전용 / 시리얼 '3' 입력)</span>
+              </button>
+              <button type="button" onclick="copyFullInoCode()" class="bg-[#f5c242] hover:bg-[#fbd060] text-slate-950 text-[11px] font-black px-2.5 py-1 rounded-lg transition">
+                📄 코드 복사
+              </button>
+            </div>
+            <pre id="liveInoCodePre" class="p-3.5 text-[11px] leading-relaxed font-mono text-emerald-300 max-h-60 overflow-auto select-all"></pre>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 커스텀 확인 모달 ==================== -->
+  <div id="customConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 p-5 space-y-4">
+      <h3 id="confirmTitle" class="text-base font-extrabold text-slate-900">전체 비우기</h3>
+      <p id="confirmMessage" class="text-xs text-slate-600 leading-relaxed">⭐ 슬롯 3의 모든 블록을 비울까요?</p>
+      <div class="flex justify-end gap-2">
+        <button id="btnModalCancel" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700">취소</button>
+        <button id="btnModalConfirm" type="button" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-rose-600 hover:bg-rose-500 text-white">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 토스트 알림창 ==================== -->
+  <div id="toastContainer" class="pointer-events-none fixed bottom-5 right-5 z-50 transition-all duration-300 opacity-0 translate-y-3">
+    <div class="bg-slate-900 text-white text-xs sm:text-sm font-bold px-4 py-3 rounded-2xl shadow-2xl border border-white/15 flex items-center gap-2">
+      <span id="toastEmoji">✅</span>
+      <span id="toastText">복사되었습니다.</span>
+    </div>
+  </div>
+
+  <!-- ==================== 메인 스크립트 (Three.js + WebAudio + Firestore + Builder) ==================== -->
+  <script type="module">
+    // =========================================================================
+    // 1. 공통 상수 & 전역 상태
+    // =========================================================================
+    const GROUPS = ['1모둠', '2모둠', '3모둠', '4모둠', '5모둠'];
+
+    const GROUP_META = {
+      '1모둠': {
+        btnActive: 'bg-blue-600 text-white border-blue-600 shadow-sm',
+        pill: 'bg-blue-100 text-blue-800 border-blue-200',
+        box: 'bg-blue-50/50 border-blue-200'
+      },
+      '2모둠': {
+        btnActive: 'bg-emerald-600 text-white border-emerald-600 shadow-sm',
+        pill: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        box: 'bg-emerald-50/50 border-emerald-200'
+      },
+      '3모둠': {
+        btnActive: 'bg-amber-500 text-slate-950 border-amber-500 shadow-sm',
+        pill: 'bg-amber-100 text-amber-900 border-amber-300',
+        box: 'bg-amber-50/50 border-amber-200'
+      },
+      '4모둠': {
+        btnActive: 'bg-rose-600 text-white border-rose-600 shadow-sm',
+        pill: 'bg-rose-100 text-rose-800 border-rose-200',
+        box: 'bg-rose-50/50 border-rose-200'
+      },
+      '5모둠': {
+        btnActive: 'bg-violet-600 text-white border-violet-600 shadow-sm',
+        pill: 'bg-violet-100 text-violet-800 border-violet-200',
+        box: 'bg-violet-50/50 border-violet-200'
+      }
+    };
+
+    const THEMES = [
+      { id: 'energy', label: '💡 에너지 절약 소등', desc: '버튼 1번으로 불빛 한꺼번에 절전 끄기', badge: 'bg-amber-100 text-amber-900 border-amber-300' },
+      { id: 'timer',  label: '⏱️ 조명 자동 타이머', desc: '일정 시간 뒤 거실등·가로등 자동 소등', badge: 'bg-sky-100 text-sky-900 border-sky-300' },
+      { id: 'carol',  label: '🎵 크리스마스 캐럴', desc: '7번 부저 진동수(Hz)로 캐럴 연주', badge: 'bg-rose-100 text-rose-900 border-rose-300' },
+      { id: 'party',  label: '🌟 불빛·캐럴 파티', desc: '거실등·가로등 깜빡임과 캐럴 동시 연출', badge: 'bg-emerald-100 text-emerald-900 border-emerald-300' },
+      { id: 'safety', label: '🚨 안전·알림 신호', desc: '귀가 환영음 또는 외출·위험 알림 연출', badge: 'bg-orange-100 text-orange-900 border-orange-300' },
+      { id: 'other',  label: '✨ 기타', desc: '우리 모둠만의 새로운 불빛·소리 아이디어', badge: 'bg-violet-100 text-violet-900 border-violet-300' }
+    ];
+
+    const PIANO_NOTES = [
+      { name: '낮은솔', code: 'G3', freq: 196, low: true },
+      { name: '낮은라', code: 'A3', freq: 220, low: true },
+      { name: '낮은시', code: 'B3', freq: 247, low: true },
+      { name: '도', code: 'C4', freq: 262, low: false },
+      { name: '레', code: 'D4', freq: 294, low: false },
+      { name: '미', code: 'E4', freq: 330, low: false },
+      { name: '파', code: 'F4', freq: 349, low: false },
+      { name: '솔', code: 'G4', freq: 392, low: false },
+      { name: '라', code: 'A4', freq: 440, low: false },
+      { name: '시', code: 'B4', freq: 494, low: false },
+      { name: '높은도', code: 'C5', freq: 523, low: false },
+      { name: '높은레', code: 'D5', freq: 587, low: false }
+    ];
+
+    // 예시 1: 절전 타이머 (4번·5번·7번·delay 전용, 6번 선풍기 제외)
+    const PRESET_SLOT_1 = [
+      { id: 'p1_1', type: 'led', pin: 4, state: 'HIGH' },
+      { id: 'p1_2', type: 'led', pin: 5, state: 'HIGH' },
+      { id: 'p1_3', type: 'tone', freq: 523, noteLabel: '높은도 (C5 · 523Hz)', duration: 250, gap: true },
+      { id: 'p1_4', type: 'delay', ms: 2000 },
+      { id: 'p1_5', type: 'led', pin: 4, state: 'LOW' },
+      { id: 'p1_6', type: 'delay', ms: 1000 },
+      { id: 'p1_7', type: 'led', pin: 5, state: 'LOW' },
+      { id: 'p1_8', type: 'tone', freq: 262, noteLabel: '도 (C4 · 262Hz)', duration: 250, gap: true }
+    ];
+
+    // 예시 2: 징글벨 & 조명쇼 (4번·5번·7번·delay 전용, 6번 선풍기 제외)
+    const PRESET_SLOT_2 = [
+      { id: 'p2_1', type: 'led', pin: 4, state: 'HIGH' },
+      { id: 'p2_2', type: 'led', pin: 5, state: 'LOW' },
+      { id: 'p2_3', type: 'tone', freq: 330, noteLabel: '미 (E4 · 330Hz)', duration: 250, gap: true },
+      { id: 'p2_4', type: 'led', pin: 4, state: 'LOW' },
+      { id: 'p2_5', type: 'led', pin: 5, state: 'HIGH' },
+      { id: 'p2_6', type: 'tone', freq: 330, noteLabel: '미 (E4 · 330Hz)', duration: 250, gap: true },
+      { id: 'p2_7', type: 'led', pin: 4, state: 'HIGH' },
+      { id: 'p2_8', type: 'tone', freq: 330, noteLabel: '미 (E4 · 330Hz)', duration: 500, gap: true },
+      { id: 'p2_9', type: 'led', pin: 5, state: 'LOW' },
+      { id: 'p2_10', type: 'tone', freq: 330, noteLabel: '미 (E4 · 330Hz)', duration: 250, gap: true },
+      { id: 'p2_11', type: 'led', pin: 5, state: 'HIGH' },
+      { id: 'p2_12', type: 'tone', freq: 330, noteLabel: '미 (E4 · 330Hz)', duration: 250, gap: true },
+      { id: 'p2_13', type: 'tone', freq: 330, noteLabel: '미 (E4 · 330Hz)', duration: 500, gap: true },
+      { id: 'p2_14', type: 'tone', freq: 330, noteLabel: '미 (E4 · 330Hz)', duration: 250, gap: true },
+      { id: 'p2_15', type: 'tone', freq: 392, noteLabel: '솔 (G4 · 392Hz)', duration: 250, gap: true },
+      { id: 'p2_16', type: 'tone', freq: 262, noteLabel: '도 (C4 · 262Hz)', duration: 250, gap: true },
+      { id: 'p2_17', type: 'tone', freq: 294, noteLabel: '레 (D4 · 294Hz)', duration: 250, gap: true },
+      { id: 'p2_18', type: 'tone', freq: 330, noteLabel: '미 (E4 · 330Hz)', duration: 800, gap: true },
+      { id: 'p2_19', type: 'led', pin: 4, state: 'LOW' },
+      { id: 'p2_20', type: 'led', pin: 5, state: 'LOW' }
+    ];
+
+    const state = {
+      pin4: false,
+      pin5: false,
+      pin6: false,
+      pin7Freq: 0,
+      isNightMode: false,
+      isSnowOn: true,
+      isSoundOn: true,
+      activeTab: 'tab1',
+
+      selectedGroup: '1모둠',
+      selectedThemeId: 'energy',
+      boardView: 'all',
+      filterGroup: 'ALL',
+      filterTheme: 'ALL',
+      boardItems: [],
+
+      activeSlot: 'slot3',
+      slot3Blocks: [],
+      builderDevice: 'pin4',
+      builderLedState: 'HIGH',
+      builderBuzzerMode: 'note',
+      builderSelectedNote: PIANO_NOTES[3],
+      builderNoteDuration: 500,
+      isSimRunning: false,
+      simRunToken: 0,
+      runningIndex: -1,
+      codeDrawerOpen: true
+    };
+
+    // =========================================================================
+    // 2. 유틸리티 (XSS 방지, 토스트, 커스텀 확인 모달)
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    let toastTimer = null;
+    function showToast(message, emoji = '✅') {
+      const container = document.getElementById('toastContainer');
+      document.getElementById('toastEmoji').textContent = emoji;
+      document.getElementById('toastText').textContent = message;
+      container.classList.remove('opacity-0', 'translate-y-3');
+      container.classList.add('opacity-100', 'translate-y-0');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        container.classList.remove('opacity-100', 'translate-y-0');
+        container.classList.add('opacity-0', 'translate-y-3');
+      }, 2800);
+    }
+
+    let pendingModalAction = null;
+    function showConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      pendingModalAction = onConfirm;
+      document.getElementById('customConfirmModal').classList.remove('hidden');
+    }
+
+    document.getElementById('btnModalCancel').addEventListener('click', () => {
+      pendingModalAction = null;
+      document.getElementById('customConfirmModal').classList.add('hidden');
+    });
+    document.getElementById('btnModalConfirm').addEventListener('click', () => {
+      const fn = pendingModalAction;
+      pendingModalAction = null;
+      document.getElementById('customConfirmModal').classList.add('hidden');
+      if (typeof fn === 'function') fn();
+    });
+
+    // =========================================================================
+    // 3. Web Audio API (7번 피에조 부저 시뮬레이션)
+    // =========================================================================
+    let audioCtx = null;
+    let activeOsc = null;
+    let activeGain = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playPin7Tone(freq) {
+      state.pin7Freq = freq;
+      syncHardwareUI();
+
+      if (!state.isSoundOn) {
+        stopAudioOscillatorOnly();
+        return;
+      }
+      initAudio();
+      if (!audioCtx) return;
+
+      stopAudioOscillatorOnly();
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.055, audioCtx.currentTime);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        activeOsc = osc;
+        activeGain = gain;
+      } catch (e) {}
+    }
+
+    function stopAudioOscillatorOnly() {
+      if (activeOsc) {
+        try {
+          activeOsc.stop();
+          activeOsc.disconnect();
+        } catch (e) {}
+        activeOsc = null;
+      }
+      if (activeGain) {
+        try {
+          activeGain.disconnect();
+        } catch (e) {}
+        activeGain = null;
+      }
+    }
+
+    function stopPin7Tone() {
+      state.pin7Freq = 0;
+      stopAudioOscillatorOnly();
+      syncHardwareUI();
+    }
+
+    function previewPianoBeep(freq) {
+      if (!state.isSoundOn) return;
+      initAudio();
+      if (!audioCtx) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.09, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.22);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.23);
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 4. Three.js 3D 레이저 커팅 MDF 크리스마스 하우스 구현
+    // =========================================================================
+    let scene, camera, renderer;
+    let ambientLight, hemiLight, dirLight;
+    let houseInteriorLight, housePorchLight, houseBulbMat, windowGlowMats = [];
+    let towerLight, towerSlotMats = [], towerStarMat = null;
+    let fanBladeGroup = null;
+    let buzzerWaveMesh = null;
+    let eaveLightMeshes = [];
+    let snowPoints = null, starPoints = null;
+    let interactiveGroups = [];
+    let clock = null;
+
+    // 구면 좌표계 기반 카메라 컨트롤 (실물 사진과 유사한 얼짱 각도)
+    const DEFAULT_CAM = { theta: 0.42, phi: 0.94, radius: 13.6, targetX: 0.25, targetY: 1.55, targetZ: 0.2 };
+    const camOrbit = { ...DEFAULT_CAM };
+
+    function createMdfTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#c9ae88';
+      ctx.fillRect(0, 0, 256, 256);
+
+      for (let i = 0; i < 4200; i++) {
+        const x = Math.random() * 256;
+        const y = Math.random() * 256;
+        const w = 1 + Math.random() * 4;
+        const h = 1 + Math.random() * 1.4;
+        const shade = Math.random();
+        ctx.fillStyle = shade > 0.55
+          ? 'rgba(135, 98, 56, 0.14)'
+          : shade > 0.2
+            ? 'rgba(232, 212, 180, 0.14)'
+            : 'rgba(92, 62, 34, 0.16)';
+        ctx.fillRect(x, y, w, h);
+      }
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(0.35, 0.35);
+      return tex;
+    }
+
+    function makeRoundedRectShape(x, y, w, h, r) {
+      const s = new THREE.Shape();
+      s.moveTo(x + r, y);
+      s.lineTo(x + w - r, y);
+      s.quadraticCurveTo(x + w, y, x + w, y + r);
+      s.lineTo(x + w, y + h - r);
+      s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      s.lineTo(x + r, y + h);
+      s.quadraticCurveTo(x, y + h, x, y + h - r);
+      s.lineTo(x, y + r);
+      s.quadraticCurveTo(x, y, x + r, y);
+      return s;
+    }
+
+    function addRectHole(shape, x, y, w, h) {
+      const hole = new THREE.Path();
+      hole.moveTo(x, y);
+      hole.lineTo(x + w, y);
+      hole.lineTo(x + w, y + h);
+      hole.lineTo(x, y + h);
+      hole.closePath();
+      shape.holes.push(hole);
+    }
+
+    function addArchHole(shape, cx, y, w, rectH, archR) {
+      const hole = new THREE.Path();
+      const hw = w / 2;
+      hole.moveTo(cx - hw, y);
+      hole.lineTo(cx + hw, y);
+      hole.lineTo(cx + hw, y + rectH);
+      hole.absarc(cx, y + rectH, archR, 0, Math.PI, false);
+      hole.lineTo(cx - hw, y);
+      shape.holes.push(hole);
+    }
+
+    function createMdfFence(mdfMat, edgeMat) {
+      const group = new THREE.Group();
+      const matArr = [mdfMat, edgeMat];
+      const railGeo = new THREE.BoxGeometry(1.05, 0.14, 0.08);
+      const r1 = new THREE.Mesh(railGeo, mdfMat);
+      r1.position.set(0, 0.24, 0);
+      const r2 = new THREE.Mesh(railGeo, mdfMat);
+      r2.position.set(0, 0.48, 0);
+      group.add(r1, r2);
+
+      [-0.32, 0, 0.32].forEach(px => {
+        const postShape = makeRoundedRectShape(-0.07, 0, 0.14, 0.66, 0.04);
+        const postGeo = new THREE.ExtrudeGeometry(postShape, { depth: 0.09, bevelEnabled: false });
+        postGeo.translate(0, 0, -0.045);
+        const post = new THREE.Mesh(postGeo, matArr);
+        post.position.set(px, 0, 0);
+        post.castShadow = true;
+        post.receiveShadow = true;
+        group.add(post);
+      });
+      return group;
+    }
+
+    function createChristmasStarMesh(mat) {
+      const starShape = new THREE.Shape();
+      const spikes = 5;
+      const outerR = 0.34;
+      const innerR = 0.15;
+      for (let i = 0; i < spikes * 2; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const a = (i * Math.PI) / spikes + Math.PI / 2;
+        const x = Math.cos(a) * r;
+        const y = Math.sin(a) * r;
+        if (i === 0) starShape.moveTo(x, y);
+        else starShape.lineTo(x, y);
+      }
+      starShape.closePath();
+      const geo = new THREE.ExtrudeGeometry(starShape, {
+        depth: 0.12,
+        bevelEnabled: true,
+        bevelThickness: 0.025,
+        bevelSize: 0.02,
+        bevelSegments: 2
+      });
+      geo.center();
+      return new THREE.Mesh(geo, mat);
+    }
+
+    function updateCameraPosition() {
+      if (!camera) return;
+      const sinPhi = Math.sin(camOrbit.phi);
+      camera.position.set(
+        camOrbit.targetX + camOrbit.radius * sinPhi * Math.sin(camOrbit.theta),
+        camOrbit.targetY + camOrbit.radius * Math.cos(camOrbit.phi),
+        camOrbit.targetZ + camOrbit.radius * sinPhi * Math.cos(camOrbit.theta)
+      );
+      camera.lookAt(camOrbit.targetX, camOrbit.targetY, camOrbit.targetZ);
+    }
+
+    function initThreeJS() {
+      const container = document.getElementById('canvasContainer');
+      if (!container || typeof THREE === 'undefined') return;
+
+      clock = new THREE.Clock();
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x1e2c40);
+      scene.fog = new THREE.Fog(0x1e2c40, 22, 52);
+
+      const width = container.clientWidth || 640;
+      const height = container.clientHeight || 420;
+      camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
+      updateCameraPosition();
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(width, height);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      container.innerHTML = '';
+      container.appendChild(renderer.domElement);
+
+      // 기본 조명
+      ambientLight = new THREE.AmbientLight(0xdce8f8, 0.72);
+      scene.add(ambientLight);
+
+      hemiLight = new THREE.HemisphereLight(0xeef6ff, 0x2d3c52, 0.52);
+      scene.add(hemiLight);
+
+      dirLight = new THREE.DirectionalLight(0xfff5e4, 0.85);
+      dirLight.position.set(7, 13, 9);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 1024;
+      dirLight.shadow.mapSize.height = 1024;
+      dirLight.shadow.camera.near = 1;
+      dirLight.shadow.camera.far = 35;
+      dirLight.shadow.camera.left = -9;
+      dirLight.shadow.camera.right = 9;
+      dirLight.shadow.camera.top = 9;
+      dirLight.shadow.camera.bottom = -9;
+      scene.add(dirLight);
+
+      // 바닥 배경 평면
+      const groundMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(80, 80),
+        new THREE.MeshStandardMaterial({ color: 0x384961, roughness: 0.92, metalness: 0.04 })
+      );
+      groundMesh.rotation.x = -Math.PI / 2;
+      groundMesh.position.y = -0.02;
+      groundMesh.receiveShadow = true;
+      scene.add(groundMesh);
+
+      // MDF 표면 재질 + 레이저 절단 그을린 갈색 테두리 재질
+      const mdfTexture = createMdfTexture();
+      const mdfSurfaceMat = new THREE.MeshStandardMaterial({
+        map: mdfTexture,
+        color: 0xd4ba95,
+        roughness: 0.85,
+        metalness: 0.03
+      });
+      const mdfBurntMat = new THREE.MeshStandardMaterial({
+        color: 0x2e1d12,
+        roughness: 0.92,
+        metalness: 0.05
+      });
+      const mdfMats = [mdfSurfaceMat, mdfBurntMat];
+
+      // =====================================================================
+      // A. 실제 키트 형태 MDF 일체형 바닥판 (좌측 구름 물결 마당 + 우측 사각 데크)
+      // =====================================================================
+      const baseShape = new THREE.Shape();
+      baseShape.moveTo(-4.1, 2.3);
+      baseShape.lineTo(4.7, 2.3);
+      baseShape.quadraticCurveTo(5.15, 2.3, 5.15, 1.85);
+      baseShape.lineTo(5.15, -1.55);
+      baseShape.quadraticCurveTo(5.15, -2.0, 4.7, -2.0);
+      baseShape.lineTo(0.85, -2.0);
+      // 좌측 앞마당 구름 물결 테두리 (자가교차 없는 부드러운 7칸 물결 로브)
+      baseShape.quadraticCurveTo(0.82, -2.62, 0.30, -2.75);
+      baseShape.quadraticCurveTo(-0.02, -3.42, -0.55, -3.25);
+      baseShape.quadraticCurveTo(-1.10, -3.85, -1.65, -3.45);
+      baseShape.quadraticCurveTo(-2.25, -3.82, -2.75, -3.25);
+      baseShape.quadraticCurveTo(-3.45, -3.32, -3.65, -2.60);
+      baseShape.quadraticCurveTo(-4.35, -2.35, -4.18, -1.65);
+      baseShape.quadraticCurveTo(-4.65, -1.15, -4.25, -0.60);
+      baseShape.lineTo(-4.25, 1.85);
+      baseShape.quadraticCurveTo(-4.25, 2.3, -4.1, 2.3);
+
+      const baseGeo = new THREE.ExtrudeGeometry(baseShape, {
+        depth: 0.22,
+        bevelEnabled: true,
+        bevelThickness: 0.02,
+        bevelSize: 0.02,
+        bevelSegments: 2
+      });
+      baseGeo.rotateX(-Math.PI / 2);
+      const baseMesh = new THREE.Mesh(baseGeo, mdfMats);
+      baseMesh.position.y = 0;
+      baseMesh.receiveShadow = true;
+      baseMesh.castShadow = true;
+      scene.add(baseMesh);
+
+      // 바닥판 레이저 커팅 결합 홈 디테일
+      const slotHoleMat = new THREE.MeshBasicMaterial({ color: 0x26170e });
+      [
+        [-3.4, 2.4, 0.42, 0.11, 0.6],
+        [-2.2, 2.85, 0.42, 0.11, 0.05],
+        [-0.95, 2.65, 0.42, 0.11, -0.45],
+        [0.05, 2.15, 0.42, 0.11, -0.2],
+        [1.9, 1.62, 0.46, 0.11, 0],
+        [3.75, 1.62, 0.46, 0.11, 0]
+      ].forEach(([sx, sz, sw, sd, rot]) => {
+        const sMesh = new THREE.Mesh(new THREE.BoxGeometry(sw, 0.025, sd), slotHoleMat);
+        sMesh.position.set(sx, 0.23, sz);
+        sMesh.rotation.y = rot;
+        scene.add(sMesh);
+      });
+
+      // =====================================================================
+      // B. 4번 거실등 — MDF 이층 박공집 + 미니 리스 + 처마 크리스마스 알전구
+      // =====================================================================
+      const houseGroup = new THREE.Group();
+      houseGroup.position.set(-1.95, 0.22, -0.25);
+      houseGroup.userData = { pin: 4 };
+      scene.add(houseGroup);
+      interactiveGroups.push(houseGroup);
+
+      const wallT = 0.14;
+      const houseW = 3.2;
+      const houseD = 2.9;
+      const eaveH = 1.95;
+      const peakH = 3.55;
+
+      // 정면 박공벽
+      const frontShape = new THREE.Shape();
+      frontShape.moveTo(-houseW / 2, 0);
+      frontShape.lineTo(houseW / 2, 0);
+      frontShape.lineTo(houseW / 2, eaveH);
+      frontShape.lineTo(0, peakH);
+      frontShape.lineTo(-houseW / 2, eaveH);
+      frontShape.closePath();
+
+      const roundHole = new THREE.Path();
+      roundHole.absarc(0, 2.38, 0.36, 0, Math.PI * 2, false);
+      frontShape.holes.push(roundHole);
+      addRectHole(frontShape, -0.42, 0.02, 0.84, 1.15);
+      addArchHole(frontShape, -1.06, 0.38, 0.56, 0.44, 0.28);
+      addArchHole(frontShape, 1.06, 0.38, 0.56, 0.44, 0.28);
+
+      const frontGeo = new THREE.ExtrudeGeometry(frontShape, { depth: wallT, bevelEnabled: false });
+      const frontWall = new THREE.Mesh(frontGeo, mdfMats);
+      frontWall.position.set(0, 0, houseD / 2 - wallT);
+      frontWall.castShadow = true;
+      frontWall.receiveShadow = true;
+      houseGroup.add(frontWall);
+
+      // 원형 창 십자(+) MDF 프레임
+      const crossV = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.72, wallT + 0.01), mdfBurntMat);
+      crossV.position.set(0, 2.38, houseD / 2 - wallT / 2);
+      const crossH = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.08, wallT + 0.01), mdfBurntMat);
+      crossH.position.set(0, 2.38, houseD / 2 - wallT / 2);
+      houseGroup.add(crossV, crossH);
+
+      // 좌우 아치 창 격자살
+      [-1.06, 1.06].forEach(wx => {
+        const mv = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.72, wallT + 0.01), mdfBurntMat);
+        mv.position.set(wx, 0.74, houseD / 2 - wallT / 2);
+        const mh = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.06, wallT + 0.01), mdfBurntMat);
+        mh.position.set(wx, 0.76, houseD / 2 - wallT / 2);
+        houseGroup.add(mv, mh);
+      });
+
+      // 후면 박공벽
+      const backShape = new THREE.Shape();
+      backShape.moveTo(-houseW / 2, 0);
+      backShape.lineTo(houseW / 2, 0);
+      backShape.lineTo(houseW / 2, eaveH);
+      backShape.lineTo(0, peakH);
+      backShape.lineTo(-houseW / 2, eaveH);
+      backShape.closePath();
+      const backWall = new THREE.Mesh(
+        new THREE.ExtrudeGeometry(backShape, { depth: wallT, bevelEnabled: false }),
+        mdfMats
+      );
+      backWall.position.set(0, 0, -houseD / 2);
+      backWall.castShadow = true;
+      backWall.receiveShadow = true;
+      houseGroup.add(backWall);
+
+      // 좌·우 측벽
+      [-1, 1].forEach(side => {
+        const sideShape = new THREE.Shape();
+        sideShape.moveTo(-houseD / 2, 0);
+        sideShape.lineTo(houseD / 2, 0);
+        sideShape.lineTo(houseD / 2, eaveH);
+        sideShape.lineTo(-houseD / 2, eaveH);
+        sideShape.closePath();
+        addArchHole(sideShape, 0, 0.42, 0.78, 0.56, 0.39);
+        const sideGeo = new THREE.ExtrudeGeometry(sideShape, { depth: wallT, bevelEnabled: false });
+        sideGeo.rotateY(Math.PI / 2);
+        const sideWall = new THREE.Mesh(sideGeo, mdfMats);
+        sideWall.position.set(side * (houseW / 2 - (side > 0 ? wallT : 0)), 0, 0);
+        sideWall.castShadow = true;
+        sideWall.receiveShadow = true;
+        houseGroup.add(sideWall);
+
+        const sv = new THREE.Mesh(new THREE.BoxGeometry(wallT + 0.02, 0.94, 0.06), mdfBurntMat);
+        sv.position.set(side * (houseW / 2 - wallT / 2), 0.9, 0);
+        const sh = new THREE.Mesh(new THREE.BoxGeometry(wallT + 0.02, 0.06, 0.78), mdfBurntMat);
+        sh.position.set(side * (houseW / 2 - wallT / 2), 0.92, 0);
+        houseGroup.add(sv, sh);
+      });
+
+      // 박공 지붕 2장
+      const roofLen = 2.48;
+      const roofDepth = houseD + 0.52;
+      const roofAngle = Math.atan2(peakH - eaveH, houseW / 2);
+
+      [-1, 1].forEach(side => {
+        const panelGroup = new THREE.Group();
+        panelGroup.position.set(0, peakH + 0.05, 0);
+        panelGroup.rotation.z = -side * roofAngle;
+
+        const rShape = makeRoundedRectShape(0, -roofDepth / 2, roofLen, roofDepth, 0.04);
+        addRectHole(rShape, 0.45, -1.02, 0.14, 0.44);
+        addRectHole(rShape, 0.45, 0.58, 0.14, 0.44);
+        addRectHole(rShape, 1.75, -1.02, 0.14, 0.44);
+        addRectHole(rShape, 1.75, 0.58, 0.14, 0.44);
+
+        const rGeo = new THREE.ExtrudeGeometry(rShape, { depth: 0.15, bevelEnabled: false });
+        rGeo.rotateX(Math.PI / 2);
+        if (side === -1) {
+          rGeo.translate(-roofLen, 0.15, 0);
+        } else {
+          rGeo.translate(0, 0.15, 0);
+        }
+        const roofMesh = new THREE.Mesh(rGeo, mdfMats);
+        roofMesh.castShadow = true;
+        roofMesh.receiveShadow = true;
+        panelGroup.add(roofMesh);
+        houseGroup.add(panelGroup);
+      });
+
+      // 마룻대 레이저 그을린 핑거조인트 탭
+      for (let i = -3; i <= 3; i++) {
+        const tab = new THREE.Mesh(
+          new THREE.BoxGeometry(0.18, 0.17, 0.28),
+          i % 2 === 0 ? mdfBurntMat : mdfSurfaceMat
+        );
+        tab.position.set(0, peakH + 0.07, i * 0.44);
+        houseGroup.add(tab);
+      }
+
+      // 현관 물결 처마 + 좌우 지지대
+      const porchGroup = new THREE.Group();
+      porchGroup.position.set(0, 0, houseD / 2);
+      houseGroup.add(porchGroup);
+
+      [-0.48, 0.48].forEach(px => {
+        const pCol = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.12, 0.42), mdfSurfaceMat);
+        pCol.position.set(px, 0.56, 0.28);
+        pCol.castShadow = true;
+        porchGroup.add(pCol);
+        const pEdge = new THREE.Mesh(new THREE.BoxGeometry(0.125, 1.12, 0.04), mdfBurntMat);
+        pEdge.position.set(px, 0.56, 0.48);
+        porchGroup.add(pEdge);
+      });
+
+      const canopyShape = new THREE.Shape();
+      canopyShape.moveTo(-0.62, 0);
+      canopyShape.lineTo(0.62, 0);
+      canopyShape.lineTo(0.62, 0.62);
+      for (let i = 0; i < 4; i++) {
+        const cx = 0.465 - i * 0.31;
+        canopyShape.absarc(cx, 0.62, 0.155, 0, Math.PI, false);
+      }
+      canopyShape.lineTo(-0.62, 0);
+      const canopyGeo = new THREE.ExtrudeGeometry(canopyShape, { depth: 0.11, bevelEnabled: false });
+      canopyGeo.rotateX(Math.PI / 2 + 0.34);
+      const canopyMesh = new THREE.Mesh(canopyGeo, mdfMats);
+      canopyMesh.position.set(0, 1.38, -0.02);
+      canopyMesh.castShadow = true;
+      porchGroup.add(canopyMesh);
+
+      // 정면 원형창 아래 미니 크리스마스 리스 + 빨간 리본
+      const wreathGroup = new THREE.Group();
+      wreathGroup.position.set(0, 1.72, houseD / 2 + 0.05);
+      const wreathRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.21, 0.065, 10, 22),
+        new THREE.MeshStandardMaterial({ color: 0x1e6b3a, roughness: 0.75 })
+      );
+      wreathGroup.add(wreathRing);
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        const berry = new THREE.Mesh(
+          new THREE.SphereGeometry(0.032, 8, 8),
+          new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0xe11d48 : 0xfacc15, roughness: 0.4 })
+        );
+        berry.position.set(Math.cos(a) * 0.2, Math.sin(a) * 0.2, 0.055);
+        wreathGroup.add(berry);
+      }
+      const bowLeft = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.16, 6), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
+      bowLeft.position.set(-0.06, -0.2, 0.06);
+      bowLeft.rotation.z = 0.45;
+      const bowRight = bowLeft.clone();
+      bowRight.position.x = 0.06;
+      bowRight.rotation.z = -0.45;
+      wreathGroup.add(bowLeft, bowRight);
+      houseGroup.add(wreathGroup);
+
+      // 앞 지붕 처마선 미니 알전구 가랜드
+      eaveLightMeshes = [];
+      const bulbColors = [0xff4d4f, 0x34d399, 0xfbbf24, 0x60a5fa];
+      const eaveCount = 11;
+      for (let i = 0; i < eaveCount; i++) {
+        const t = i / (eaveCount - 1);
+        const sideT = t < 0.5 ? t * 2 : (1 - t) * 2;
+        const ex = (t - 0.5) * 3.7;
+        const ey = eaveH - 0.12 + sideT * (peakH - eaveH + 0.12);
+        const col = bulbColors[i % bulbColors.length];
+        const bMat = new THREE.MeshStandardMaterial({
+          color: col,
+          emissive: col,
+          emissiveIntensity: 0.55,
+          roughness: 0.25
+        });
+        const bMesh = new THREE.Mesh(new THREE.SphereGeometry(0.052, 8, 8), bMat);
+        bMesh.position.set(ex, ey, houseD / 2 + 0.26);
+        bMesh.userData.phase = i * 0.7;
+        houseGroup.add(bMesh);
+        eaveLightMeshes.push(bMesh);
+      }
+
+      // 4번 거실등 내부 전구 + 창문 발광 판넬 + PointLight
+      houseBulbMat = new THREE.MeshStandardMaterial({
+        color: 0xfff8dc,
+        emissive: 0xffc13b,
+        emissiveIntensity: 0,
+        roughness: 0.2
+      });
+      const interiorBulb = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 16), houseBulbMat);
+      interiorBulb.position.set(0, 1.35, 0);
+      houseGroup.add(interiorBulb);
+
+      windowGlowMats = [];
+      const createInnerGlowSheet = (w, h, x, y, z, rotY = 0) => {
+        const mat = new THREE.MeshBasicMaterial({
+          color: 0xffd166,
+          transparent: true,
+          opacity: 0,
+          side: THREE.DoubleSide
+        });
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+        m.position.set(x, y, z);
+        m.rotation.y = rotY;
+        houseGroup.add(m);
+        windowGlowMats.push(mat);
+      };
+      createInnerGlowSheet(0.74, 0.74, 0, 2.38, houseD / 2 - wallT - 0.02);
+      createInnerGlowSheet(0.6, 0.78, -1.06, 0.76, houseD / 2 - wallT - 0.02);
+      createInnerGlowSheet(0.6, 0.78, 1.06, 0.76, houseD / 2 - wallT - 0.02);
+      createInnerGlowSheet(0.84, 1.15, 0, 0.58, houseD / 2 - wallT - 0.02);
+      createInnerGlowSheet(0.82, 0.98, -houseW / 2 + wallT + 0.02, 0.9, 0, Math.PI / 2);
+      createInnerGlowSheet(0.82, 0.98, houseW / 2 - wallT - 0.02, 0.9, 0, Math.PI / 2);
+
+      houseInteriorLight = new THREE.PointLight(0xffb833, 0, 8.5, 1.5);
+      houseInteriorLight.position.set(0, 1.45, 0.25);
+      houseGroup.add(houseInteriorLight);
+
+      housePorchLight = new THREE.PointLight(0xffc95c, 0, 5.5, 1.6);
+      housePorchLight.position.set(0, 1.2, houseD / 2 + 0.75);
+      houseGroup.add(housePorchLight);
+
+      // =====================================================================
+      // C. 5번 가로등 — 원목 MDF 가로등 타워 (4단 창 구멍 + 꼭대기 황금 별)
+      // =====================================================================
+      const towerGroup = new THREE.Group();
+      towerGroup.position.set(0.35, 0.22, 1.45);
+      towerGroup.rotation.y = -0.18;
+      towerGroup.userData = { pin: 5 };
+      scene.add(towerGroup);
+      interactiveGroups.push(towerGroup);
+
+      const towerShape = new THREE.Shape();
+      towerShape.moveTo(-0.34, 0);
+      towerShape.lineTo(0.34, 0);
+      towerShape.lineTo(0.54, 0.62);
+      towerShape.lineTo(0.31, 3.15);
+      towerShape.absarc(0, 3.15, 0.31, 0, Math.PI, false);
+      towerShape.lineTo(-0.54, 0.62);
+      towerShape.closePath();
+
+      const slotYs = [0.85, 1.48, 2.11, 2.72];
+      slotYs.forEach(sy => addRectHole(towerShape, -0.16, sy, 0.32, 0.24));
+
+      const towerGeo = new THREE.ExtrudeGeometry(towerShape, { depth: 0.16, bevelEnabled: false });
+      towerGeo.translate(0, 0, -0.08);
+      const towerFront = new THREE.Mesh(towerGeo, mdfMats);
+      towerFront.castShadow = true;
+      towerFront.receiveShadow = true;
+      towerGroup.add(towerFront);
+
+      const finShape = new THREE.Shape();
+      finShape.moveTo(0, 0);
+      finShape.lineTo(0.68, 0);
+      finShape.lineTo(0.28, 3.15);
+      finShape.lineTo(0, 3.15);
+      finShape.closePath();
+      const finGeo = new THREE.ExtrudeGeometry(finShape, { depth: 0.14, bevelEnabled: false });
+      finGeo.rotateY(Math.PI / 2);
+      finGeo.translate(-0.07, 0, -0.06);
+      const towerFin = new THREE.Mesh(finGeo, mdfMats);
+      towerFin.castShadow = true;
+      towerGroup.add(towerFin);
+
+      towerSlotMats = [];
+      slotYs.forEach(sy => {
+        const sMat = new THREE.MeshStandardMaterial({
+          color: 0x3b2a1d,
+          emissive: 0xffd166,
+          emissiveIntensity: 0,
+          roughness: 0.3
+        });
+        const sMesh = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.23, 0.12), sMat);
+        sMesh.position.set(0, sy + 0.12, -0.01);
+        towerGroup.add(sMesh);
+        towerSlotMats.push(sMat);
+      });
+
+      towerStarMat = new THREE.MeshStandardMaterial({
+        color: 0xfacc15,
+        emissive: 0xf59e0b,
+        emissiveIntensity: 0.32,
+        roughness: 0.28,
+        metalness: 0.35
+      });
+      const topStar = createChristmasStarMesh(towerStarMat);
+      topStar.position.set(0, 3.68, 0);
+      topStar.castShadow = true;
+      towerGroup.add(topStar);
+
+      towerLight = new THREE.PointLight(0xffd260, 0, 7.2, 1.6);
+      towerLight.position.set(0, 2.05, 0.55);
+      towerGroup.add(towerLight);
+
+      // =====================================================================
+      // D. MDF 미니 격자 울타리 (# 모양)
+      // =====================================================================
+      [
+        [-3.95, 0.22, 0.95, Math.PI * 0.45],
+        [-3.1, 0.22, 2.38, Math.PI * 0.24],
+        [-1.95, 0.22, 2.95, 0.04],
+        [-0.78, 0.22, 2.68, -0.38],
+        [1.92, 0.22, 1.66, 0],
+        [3.78, 0.22, 1.66, 0]
+      ].forEach(([fx, fy, fz, rot]) => {
+        const f = createMdfFence(mdfSurfaceMat, mdfBurntMat);
+        f.position.set(fx, fy, fz);
+        f.rotation.y = rot;
+        scene.add(f);
+      });
+
+      // =====================================================================
+      // E. 앞마당 구석 미니 트리 · 꼬마 눈사람 · 선물상자
+      // =====================================================================
+      const xmasProps = new THREE.Group();
+      xmasProps.position.set(-2.95, 0.22, 1.52);
+      scene.add(xmasProps);
+
+      const snowMound = new THREE.Mesh(
+        new THREE.SphereGeometry(0.72, 14, 10),
+        new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.85 })
+      );
+      snowMound.scale.set(1.2, 0.16, 1.0);
+      snowMound.position.set(0.15, 0.02, 0.1);
+      xmasProps.add(snowMound);
+
+      const treeTrunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.06, 0.08, 0.24, 8),
+        new THREE.MeshStandardMaterial({ color: 0x6b4226 })
+      );
+      treeTrunk.position.set(-0.22, 0.12, -0.08);
+      xmasProps.add(treeTrunk);
+      const treeMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 });
+      [
+        [0.42, 0.56, 0.42],
+        [0.32, 0.48, 0.72],
+        [0.21, 0.38, 0.98]
+      ].forEach(([r, h, y]) => {
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 8), treeMat);
+        cone.position.set(-0.22, y, -0.08);
+        cone.castShadow = true;
+        xmasProps.add(cone);
+      });
+      const miniTreeStar = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.075),
+        new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xf59e0b, emissiveIntensity: 0.55 })
+      );
+      miniTreeStar.position.set(-0.22, 1.22, -0.08);
+      xmasProps.add(miniTreeStar);
+
+      const snowMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.65 });
+      const smBody = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 12), snowMat);
+      smBody.position.set(0.38, 0.22, 0.25);
+      smBody.castShadow = true;
+      const smHead = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), snowMat);
+      smHead.position.set(0.38, 0.48, 0.25);
+      const smScarf = new THREE.Mesh(
+        new THREE.TorusGeometry(0.11, 0.032, 8, 16),
+        new THREE.MeshStandardMaterial({ color: 0xdc2626 })
+      );
+      smScarf.rotation.x = Math.PI / 2;
+      smScarf.position.set(0.38, 0.37, 0.25);
+      const smHat = new THREE.Mesh(
+        new THREE.ConeGeometry(0.11, 0.24, 10),
+        new THREE.MeshStandardMaterial({ color: 0xdc2626 })
+      );
+      smHat.position.set(0.38, 0.68, 0.25);
+      smHat.rotation.z = -0.18;
+      const smPom = new THREE.Mesh(new THREE.SphereGeometry(0.038, 8, 8), snowMat);
+      smPom.position.set(0.42, 0.8, 0.25);
+      const smNose = new THREE.Mesh(
+        new THREE.ConeGeometry(0.025, 0.1, 6),
+        new THREE.MeshStandardMaterial({ color: 0xf97316 })
+      );
+      smNose.rotation.x = Math.PI / 2;
+      smNose.position.set(0.38, 0.48, 0.4);
+      xmasProps.add(smBody, smHead, smScarf, smHat, smPom, smNose);
+
+      const gift1 = new THREE.Mesh(
+        new THREE.BoxGeometry(0.24, 0.2, 0.24),
+        new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.45 })
+      );
+      gift1.position.set(0.02, 0.14, 0.48);
+      gift1.rotation.y = 0.3;
+      const gift1Ribbon = new THREE.Mesh(
+        new THREE.BoxGeometry(0.25, 0.21, 0.055),
+        new THREE.MeshStandardMaterial({ color: 0xfacc15 })
+      );
+      gift1.add(gift1Ribbon);
+
+      const gift2 = new THREE.Mesh(
+        new THREE.BoxGeometry(0.18, 0.16, 0.18),
+        new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.45 })
+      );
+      gift2.position.set(-0.24, 0.12, 0.56);
+      gift2.rotation.y = -0.25;
+      const gift2Ribbon = new THREE.Mesh(
+        new THREE.BoxGeometry(0.045, 0.17, 0.19),
+        new THREE.MeshStandardMaterial({ color: 0xfef08a })
+      );
+      gift2.add(gift2Ribbon);
+      xmasProps.add(gift1, gift2);
+
+      // =====================================================================
+      // F. 6번 선풍기 — 대형 빨간색 유광 4날 프로펠러 (3D 시뮬레이터 체험용)
+      // =====================================================================
+      const fanGroup = new THREE.Group();
+      fanGroup.position.set(2.85, 0.22, 0.65);
+      fanGroup.userData = { pin: 6 };
+      scene.add(fanGroup);
+      interactiveGroups.push(fanGroup);
+
+      const standShape = makeRoundedRectShape(-0.28, 0, 0.56, 2.05, 0.08);
+      const standGeo = new THREE.ExtrudeGeometry(standShape, { depth: 0.15, bevelEnabled: false });
+      standGeo.translate(0, 0, -0.075);
+      const fanStand = new THREE.Mesh(standGeo, mdfMats);
+      fanStand.castShadow = true;
+      fanStand.receiveShadow = true;
+      fanGroup.add(fanStand);
+
+      const motorBody = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.32, 0.32, 0.72, 20),
+        new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.65, roughness: 0.3 })
+      );
+      motorBody.rotation.x = Math.PI / 2;
+      motorBody.position.set(0, 1.75, -0.18);
+      motorBody.castShadow = true;
+      fanGroup.add(motorBody);
+
+      fanBladeGroup = new THREE.Group();
+      fanBladeGroup.position.set(0, 1.75, 0.32);
+      fanGroup.add(fanBladeGroup);
+
+      const redPropMat = new THREE.MeshStandardMaterial({
+        color: 0xe32419,
+        roughness: 0.22,
+        metalness: 0.08,
+        side: THREE.DoubleSide
+      });
+
+      const hubMesh = new THREE.Mesh(new THREE.SphereGeometry(0.38, 22, 16), redPropMat);
+      hubMesh.scale.set(1, 1, 0.68);
+      hubMesh.position.z = 0.06;
+      hubMesh.castShadow = true;
+      fanBladeGroup.add(hubMesh);
+
+      const bladeShape = new THREE.Shape();
+      bladeShape.moveTo(-0.14, 0.18);
+      bladeShape.bezierCurveTo(-0.56, 0.55, -0.78, 1.28, -0.35, 1.56);
+      bladeShape.bezierCurveTo(-0.08, 1.72, 0.38, 1.66, 0.56, 1.32);
+      bladeShape.bezierCurveTo(0.72, 1.0, 0.46, 0.42, 0.14, 0.18);
+      bladeShape.closePath();
+
+      const bladeGeo = new THREE.ExtrudeGeometry(bladeShape, {
+        depth: 0.045,
+        bevelEnabled: true,
+        bevelThickness: 0.015,
+        bevelSize: 0.015,
+        bevelSegments: 2
+      });
+
+      for (let i = 0; i < 4; i++) {
+        const bHolder = new THREE.Group();
+        bHolder.rotation.z = (i * Math.PI) / 2 + 0.32;
+        const bMesh = new THREE.Mesh(bladeGeo, redPropMat);
+        bMesh.rotation.y = 0.24;
+        bMesh.castShadow = true;
+        bHolder.add(bMesh);
+        fanBladeGroup.add(bHolder);
+      }
+
+      // =====================================================================
+      // G. 우측 후면 전자 부품: MDF 칸막이 · 아두이노 우노 · 브레드보드 · 7번 부저 · 점퍼선
+      // =====================================================================
+      const electronicsGroup = new THREE.Group();
+      electronicsGroup.position.set(2.9, 0.22, -1.05);
+      scene.add(electronicsGroup);
+
+      const divider = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.95, 0.12), mdfSurfaceMat);
+      divider.position.set(-0.2, 0.48, -0.95);
+      divider.castShadow = true;
+      electronicsGroup.add(divider);
+
+      const arduinoMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(2.35, 0.14, 1.55),
+        new THREE.MeshStandardMaterial({ color: 0x0e7490, roughness: 0.45, metalness: 0.15 })
+      );
+      arduinoMesh.position.set(0.15, 0.08, 0.15);
+      arduinoMesh.castShadow = true;
+      electronicsGroup.add(arduinoMesh);
+
+      const header1 = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.16, 0.16), new THREE.MeshStandardMaterial({ color: 0x111827 }));
+      header1.position.set(0.15, 0.22, -0.45);
+      const header2 = header1.clone();
+      header2.position.z = 0.72;
+      const usbPort = new THREE.Mesh(
+        new THREE.BoxGeometry(0.45, 0.26, 0.36),
+        new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.8, roughness: 0.2 })
+      );
+      usbPort.position.set(1.22, 0.24, 0.25);
+      electronicsGroup.add(header1, header2, usbPort);
+
+      const usbCableCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(1.45, 0.24, 0.25),
+        new THREE.Vector3(2.2, 0.2, 0.28),
+        new THREE.Vector3(3.1, 0.08, 0.55)
+      ]);
+      const usbCable = new THREE.Mesh(
+        new THREE.TubeGeometry(usbCableCurve, 14, 0.09, 8, false),
+        new THREE.MeshStandardMaterial({ color: 0x2563eb, transparent: true, opacity: 0.78, roughness: 0.25 })
+      );
+      electronicsGroup.add(usbCable);
+
+      const breadboard = new THREE.Mesh(
+        new THREE.BoxGeometry(1.35, 0.22, 0.92),
+        new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 })
+      );
+      breadboard.position.set(-0.35, 0.25, 0.12);
+      breadboard.castShadow = true;
+      electronicsGroup.add(breadboard);
+
+      const buzzerGroup = new THREE.Group();
+      buzzerGroup.position.set(4.02, 0.45, -1.28);
+      buzzerGroup.userData = { pin: 7 };
+      scene.add(buzzerGroup);
+      interactiveGroups.push(buzzerGroup);
+
+      const buzzerBody = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.28, 0.28, 0.34, 20),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.2 })
+      );
+      buzzerBody.castShadow = true;
+      const buzzerHole = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.08, 0.08, 0.35, 12),
+        new THREE.MeshBasicMaterial({ color: 0x94a3b8 })
+      );
+      buzzerGroup.add(buzzerBody, buzzerHole);
+
+      buzzerWaveMesh = new THREE.Mesh(
+        new THREE.TorusGeometry(0.42, 0.045, 10, 28),
+        new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0 })
+      );
+      buzzerWaveMesh.rotation.x = Math.PI / 2;
+      buzzerWaveMesh.position.y = 0.32;
+      buzzerGroup.add(buzzerWaveMesh);
+
+      const wireConfigs = [
+        { pts: [[-0.4, 1.4, -0.6], [0.7, 3.1, -0.8], [2.4, 0.65, -0.9]], color: 0x111827 },
+        { pts: [[-0.2, 1.1, -0.3], [1.1, 2.75, -0.4], [2.6, 0.65, -0.7]], color: 0xdc2626 },
+        { pts: [[0.35, 1.8, 1.1], [1.3, 2.35, 0.1], [2.45, 0.68, -0.95]], color: 0x1d4ed8 },
+        { pts: [[2.85, 1.8, 0.2], [2.9, 2.55, -0.3], [2.8, 0.68, -0.9]], color: 0xdc2626 },
+        { pts: [[0.35, 1.35, 1.1], [1.4, 1.65, 0.2], [2.75, 0.62, -0.75]], color: 0x111827 }
+      ];
+      wireConfigs.forEach(w => {
+        const curve = new THREE.CatmullRomCurve3(w.pts.map(p => new THREE.Vector3(p[0], p[1], p[2])));
+        const tube = new THREE.Mesh(
+          new THREE.TubeGeometry(curve, 20, 0.032, 6, false),
+          new THREE.MeshStandardMaterial({ color: w.color, roughness: 0.5 })
+        );
+        scene.add(tube);
+      });
+
+      // =====================================================================
+      // H. 겨울 밤하늘 별빛 & 함박눈 파티클
+      // =====================================================================
+      const starGeo = new THREE.BufferGeometry();
+      const starCount = 110;
+      const starPos = new Float32Array(starCount * 3);
+      for (let i = 0; i < starCount; i++) {
+        starPos[i * 3] = (Math.random() - 0.5) * 44;
+        starPos[i * 3 + 1] = 4 + Math.random() * 16;
+        starPos[i * 3 + 2] = -10 - Math.random() * 18;
+      }
+      starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+      starPoints = new THREE.Points(
+        starGeo,
+        new THREE.PointsMaterial({ color: 0xfef9c3, size: 0.14, transparent: true, opacity: 0.72 })
+      );
+      scene.add(starPoints);
+
+      const snowGeo = new THREE.BufferGeometry();
+      const snowCount = 220;
+      const snowPos = new Float32Array(snowCount * 3);
+      for (let i = 0; i < snowCount; i++) {
+        snowPos[i * 3] = (Math.random() - 0.5) * 20;
+        snowPos[i * 3 + 1] = Math.random() * 12;
+        snowPos[i * 3 + 2] = (Math.random() - 0.5) * 16;
+      }
+      snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+      snowPoints = new THREE.Points(
+        snowGeo,
+        new THREE.PointsMaterial({ color: 0xffffff, size: 0.13, transparent: true, opacity: 0.85 })
+      );
+      scene.add(snowPoints);
+
+      attachCanvasControls(renderer.domElement, container);
+
+      const handleResize = () => {
+        if (!renderer || !camera || !container) return;
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        if (!w || !h) return;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      };
+      window.addEventListener('resize', handleResize);
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(handleResize).observe(container);
+      }
+
+      syncHardwareUI();
+      applyEnvironmentModes();
+    }
+
+    function attachCanvasControls(domEl, container) {
+      let isDragging = false;
+      let prevX = 0, prevY = 0;
+      let movedDist = 0;
+      const raycaster = new THREE.Raycaster();
+      const pointer = new THREE.Vector2();
+
+      domEl.addEventListener('pointerdown', e => {
+        isDragging = true;
+        prevX = e.clientX;
+        prevY = e.clientY;
+        movedDist = 0;
+      });
+
+      window.addEventListener('pointermove', e => {
+        if (!isDragging) return;
+        const dx = e.clientX - prevX;
+        const dy = e.clientY - prevY;
+        movedDist += Math.hypot(dx, dy);
+        prevX = e.clientX;
+        prevY = e.clientY;
+
+        camOrbit.theta -= dx * 0.008;
+        camOrbit.phi = Math.max(0.28, Math.min(Math.PI / 2 - 0.08, camOrbit.phi - dy * 0.007));
+        updateCameraPosition();
+      });
+
+      window.addEventListener('pointerup', e => {
+        if (!isDragging) return;
+        isDragging = false;
+        if (movedDist < 6) {
+          const rect = domEl.getBoundingClientRect();
+          if (
+            e.clientX >= rect.left && e.clientX <= rect.right &&
+            e.clientY >= rect.top && e.clientY <= rect.bottom
+          ) {
+            pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+            raycaster.setFromCamera(pointer, camera);
+            const hits = raycaster.intersectObjects(interactiveGroups, true);
+            if (hits.length > 0) {
+              let obj = hits[0].object;
+              while (obj && !obj.userData.pin) obj = obj.parent;
+              if (obj && obj.userData.pin) {
+                window.togglePinFromHud(obj.userData.pin);
+              }
+            }
+          }
+        }
+      });
+
+      container.addEventListener('wheel', e => {
+        e.preventDefault();
+        camOrbit.radius = Math.max(6.8, Math.min(22, camOrbit.radius + e.deltaY * 0.01));
+        updateCameraPosition();
+      }, { passive: false });
+    }
+
+    function animateScene() {
+      requestAnimationFrame(animateScene);
+      if (!renderer || !scene || !camera) return;
+      const dt = clock ? Math.min(clock.getDelta(), 0.05) : 0.016;
+      const t = clock ? clock.elapsedTime : 0;
+
+      if (fanBladeGroup && state.pin6) {
+        fanBladeGroup.rotation.z -= dt * 11.5;
+      }
+
+      if (buzzerWaveMesh) {
+        if (state.pin7Freq > 0) {
+          const pulse = (t * 2.8) % 1;
+          buzzerWaveMesh.scale.setScalar(0.75 + pulse * 1.65);
+          buzzerWaveMesh.material.opacity = (1 - pulse) * 0.9;
+        } else {
+          buzzerWaveMesh.material.opacity = 0;
+        }
+      }
+
+      for (let i = 0; i < eaveLightMeshes.length; i++) {
+        const m = eaveLightMeshes[i];
+        const baseIntensity = state.isNightMode ? 1.15 : 0.55;
+        m.material.emissiveIntensity = baseIntensity + Math.sin(t * 2.6 + m.userData.phase) * 0.35;
+      }
+
+      if (snowPoints) {
+        snowPoints.visible = state.isSnowOn;
+        if (state.isSnowOn) {
+          const pos = snowPoints.geometry.attributes.position.array;
+          for (let i = 0; i < pos.length; i += 3) {
+            pos[i + 1] -= dt * 1.35;
+            pos[i] += Math.sin(t + i) * dt * 0.18;
+            if (pos[i + 1] < 0) {
+              pos[i + 1] = 11.5;
+            }
+          }
+          snowPoints.geometry.attributes.position.needsUpdate = true;
+        }
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    // =========================================================================
+    // 5. 하드웨어 상태 ↔ 3D 조명 · HUD · 1번 탭 UI 동기화
+    // =========================================================================
+    function syncHardwareUI() {
+      if (houseInteriorLight && housePorchLight) {
+        houseInteriorLight.intensity = state.pin4 ? (state.isNightMode ? 4.4 : 2.9) : 0;
+        housePorchLight.intensity = state.pin4 ? (state.isNightMode ? 2.1 : 1.2) : 0;
+      }
+      if (houseBulbMat) {
+        houseBulbMat.emissiveIntensity = state.pin4 ? 2.2 : 0;
+      }
+      windowGlowMats.forEach(mat => {
+        mat.opacity = state.pin4 ? (state.isNightMode ? 0.85 : 0.62) : 0;
+      });
+
+      if (towerLight) {
+        towerLight.intensity = state.pin5 ? (state.isNightMode ? 3.8 : 2.5) : 0;
+      }
+      towerSlotMats.forEach(mat => {
+        mat.emissiveIntensity = state.pin5 ? 2.4 : 0;
+        mat.color.setHex(state.pin5 ? 0xfff3b0 : 0x3b2a1d);
+      });
+      if (towerStarMat) {
+        towerStarMat.emissiveIntensity = state.pin5 ? 1.55 : (state.isNightMode ? 0.65 : 0.32);
+      }
+
+      const setBadge = (id, isOn, textOn, textOff, activeCls) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = isOn ? textOn : textOff;
+        el.className = isOn
+          ? `px-1.5 py-0.5 rounded font-mono text-[11px] font-extrabold ${activeCls}`
+          : 'px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 font-mono text-[11px] font-extrabold';
+      };
+
+      setBadge('hudBadge4', state.pin4, 'HIGH', 'LOW', 'bg-amber-400 text-slate-950');
+      setBadge('hudBadge5', state.pin5, 'HIGH', 'LOW', 'bg-emerald-400 text-slate-950');
+      setBadge('hudBadge6', state.pin6, 'HIGH', 'LOW', 'bg-sky-400 text-slate-950');
+      setBadge('hudBadge7', state.pin7Freq > 0, `${state.pin7Freq}Hz`, 'noTone', 'bg-rose-500 text-white');
+
+      const fanIcon = document.getElementById('hudFanIcon');
+      if (fanIcon) fanIcon.classList.toggle('fan-spin-icon', state.pin6);
+
+      const setManualIcon = (id, on, onCls, offCls) => {
+        const el = document.getElementById(id);
+        if (el) el.className = `w-11 h-11 rounded-2xl flex items-center justify-center text-2xl transition shrink-0 ${on ? onCls : offCls}`;
+      };
+      setManualIcon('manualIcon4', state.pin4, 'bg-amber-200 shadow-sm ring-2 ring-amber-400', 'bg-slate-100');
+      setManualIcon('manualIcon5', state.pin5, 'bg-emerald-200 shadow-sm ring-2 ring-emerald-400', 'bg-slate-100');
+      setManualIcon('manualIcon6', state.pin6, 'bg-sky-200 shadow-sm ring-2 ring-sky-400 fan-spin-icon', 'bg-white border border-sky-200');
+      setManualIcon('manualIcon7', state.pin7Freq > 0, 'bg-rose-200 shadow-sm ring-2 ring-rose-400', 'bg-slate-100');
+    }
+
+    function applyEnvironmentModes() {
+      if (scene && ambientLight && hemiLight && dirLight) {
+        if (state.isNightMode) {
+          scene.background.setHex(0x0b1220);
+          scene.fog.color.setHex(0x0b1220);
+          ambientLight.intensity = 0.24;
+          hemiLight.intensity = 0.16;
+          dirLight.intensity = 0.22;
+          if (starPoints) starPoints.material.opacity = 1.0;
+        } else {
+          scene.background.setHex(0x1e2c40);
+          scene.fog.color.setHex(0x1e2c40);
+          ambientLight.intensity = 0.72;
+          hemiLight.intensity = 0.52;
+          dirLight.intensity = 0.85;
+          if (starPoints) starPoints.material.opacity = 0.65;
+        }
+      }
+
+      const nightBtn = document.getElementById('btnToggleNight');
+      document.getElementById('nightIcon').textContent = state.isNightMode ? '☀️' : '🌙';
+      document.getElementById('nightLabel').textContent = state.isNightMode ? '밝은 모드로' : '밤 소등 모드';
+      nightBtn.className = state.isNightMode
+        ? 'bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold px-3 py-2 rounded-xl border border-amber-200 transition flex items-center gap-1.5 shadow-sm'
+        : 'bg-slate-900/55 hover:bg-slate-900/75 text-white text-xs font-bold px-3 py-2 rounded-xl border border-white/20 transition flex items-center gap-1.5 shadow-sm';
+
+      document.getElementById('snowLabel').textContent = state.isSnowOn ? '함박눈 ON' : '함박눈 OFF';
+      document.getElementById('soundIcon').textContent = state.isSoundOn ? '🔊' : '🔇';
+      document.getElementById('soundLabel').textContent = state.isSoundOn ? '소리 ON' : '음소거';
+
+      syncHardwareUI();
+    }
+
+    // =========================================================================
+    // 6. 헤더 컨트롤 · 수동 제어(Tab 1) · 탭 전환
+    // =========================================================================
+    window.manualControl = function(pin, isOn) {
+      if (state.isSimRunning) window.stopActiveSimulation();
+      if (pin === 4) state.pin4 = isOn;
+      else if (pin === 5) state.pin5 = isOn;
+      else if (pin === 6) state.pin6 = isOn;
+      else if (pin === 7) {
+        if (isOn) playPin7Tone(1800);
+        else stopPin7Tone();
+        return;
+      }
+      syncHardwareUI();
+    };
+
+    window.togglePinFromHud = function(pin) {
+      if (pin === 4) window.manualControl(4, !state.pin4);
+      else if (pin === 5) window.manualControl(5, !state.pin5);
+      else if (pin === 6) window.manualControl(6, !state.pin6);
+      else if (pin === 7) window.manualControl(7, state.pin7Freq === 0);
+    };
+
+    window.resetAllPins = function() {
+      if (state.isSimRunning) window.stopActiveSimulation();
+      state.pin4 = false;
+      state.pin5 = false;
+      state.pin6 = false;
+      stopPin7Tone();
+      syncHardwareUI();
+      showToast('모든 장치(4·5·6·7번)를 껐습니다.', '🔄');
+    };
+
+    window.switchTab = function(tabId) {
+      state.activeTab = tabId;
+      document.querySelectorAll('.tab-content').forEach(el => {
+        el.classList.toggle('hidden', el.id !== tabId);
+      });
+      document.querySelectorAll('.tab-nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        const num = btn.querySelector('.tab-num');
+        if (active) {
+          btn.className = 'tab-nav-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-white text-[#991b1b] shadow-sm border border-red-200';
+          if (num) num.className = 'tab-num w-5 h-5 rounded-full bg-[#991b1b] text-white text-[11px] flex items-center justify-center font-black';
+        } else {
+          btn.className = 'tab-nav-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:bg-white/70';
+          if (num) num.className = 'tab-num w-5 h-5 rounded-full bg-slate-400 text-white text-[11px] flex items-center justify-center font-black';
+        }
+      });
+    };
+
+    document.querySelectorAll('.tab-nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => window.switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('btnToggleNight').addEventListener('click', () => {
+      state.isNightMode = !state.isNightMode;
+      applyEnvironmentModes();
+    });
+
+    document.getElementById('btnToggleSnow').addEventListener('click', () => {
+      state.isSnowOn = !state.isSnowOn;
+      applyEnvironmentModes();
+    });
+
+    document.getElementById('btnToggleSound').addEventListener('click', () => {
+      state.isSoundOn = !state.isSoundOn;
+      if (!state.isSoundOn) stopAudioOscillatorOnly();
+      else if (state.pin7Freq > 0) playPin7Tone(state.pin7Freq);
+      applyEnvironmentModes();
+    });
+
+    document.getElementById('btnResetCamera').addEventListener('click', () => {
+      Object.assign(camOrbit, DEFAULT_CAM);
+      updateCameraPosition();
+    });
+
+    // =========================================================================
+    // 7. [TAB 2] 내가 추가할 점! (1~5모둠 협력 설계 & 테마 중복 체크 & 모아보기)
+    // =========================================================================
+    const LOCAL_BOARD_KEY = 'smart_xmas_shared_board_v3';
+
+    // 사용자 Firebase 프로젝트 설정 (구글 로그인 없이 익명 자동 연결)
+    const USER_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyByREP46yXaLcYS13a_LF3p6UdQXpGz9dA",
+      authDomain: "smart-xmas.firebaseapp.com",
+      projectId: "smart-xmas",
+      storageBucket: "smart-xmas.firebasestorage.app",
+      messagingSenderId: "482747311992",
+      appId: "1:482747311992:web:3e4fb6f6ee0fc07a468a8d"
+    };
+
+    let firestoreApi = null;
+    let firestoreCollectionRef = null;
+    let currentAuthUser = null;
+    let isUsingFirestore = false;
+
+    function loadLocalBoardItems() {
+      try {
+        const raw = localStorage.getItem(LOCAL_BOARD_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveLocalBoardItems(items) {
+      try {
+        localStorage.setItem(LOCAL_BOARD_KEY, JSON.stringify(items));
+      } catch (e) {}
+    }
+
+    async function initSharedBoardBackend() {
+      const statusBadge = document.getElementById('firebaseSyncStatus');
+      try {
+        const hasUserConfig = USER_FIREBASE_CONFIG && USER_FIREBASE_CONFIG.apiKey;
+        const hasEnvConfig = typeof __firebase_config !== 'undefined' && __firebase_config;
+
+        if (hasUserConfig || hasEnvConfig) {
+          const [
+            { initializeApp },
+            { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged },
+            fsMod
+          ] = await Promise.all([
+            import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+            import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+            import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+          ]);
+
+          firestoreApi = fsMod;
+          const configObj = hasUserConfig
+            ? USER_FIREBASE_CONFIG
+            : (typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config);
+          const appId = hasUserConfig
+            ? 'smart-xmas-house'
+            : (typeof __app_id !== 'undefined' && __app_id ? __app_id : 'smart-xmas-house');
+
+          const app = initializeApp(configObj);
+          const auth = getAuth(app);
+          const db = fsMod.getFirestore(app);
+
+          if (!hasUserConfig && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+
+          onAuthStateChanged(auth, user => {
+            currentAuthUser = user;
+            if (!user) return;
+            firestoreCollectionRef = fsMod.collection(db, 'artifacts', appId, 'public', 'data', 'smartHouseIdeas');
+            fsMod.onSnapshot(
+              firestoreCollectionRef,
+              snapshot => {
+                const list = [];
+                snapshot.forEach(docSnap => {
+                  list.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                state.boardItems = list;
+                isUsingFirestore = true;
+                statusBadge.textContent = '🟢 실시간 연동됨';
+                statusBadge.className = 'text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full';
+                refreshAllTab2Views();
+              },
+              () => {
+                activateLocalBoardFallback(statusBadge);
+              }
+            );
+          });
+          return;
+        }
+      } catch (err) {
+        console.warn('실시간 보드 연결 실패, 브라우저 저장 모드로 전환합니다:', err?.message || err);
+      }
+      activateLocalBoardFallback(statusBadge);
+    }
+
+    function activateLocalBoardFallback(statusBadge) {
+      isUsingFirestore = false;
+      state.boardItems = loadLocalBoardItems().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      statusBadge.textContent = '💾 브라우저 저장 모드';
+      statusBadge.className = 'text-[10px] font-bold bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full';
+      refreshAllTab2Views();
+
+      window.addEventListener('storage', e => {
+        if (e.key === LOCAL_BOARD_KEY && !isUsingFirestore) {
+          state.boardItems = loadLocalBoardItems().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          refreshAllTab2Views();
+        }
+      });
+    }
+
+    function renderGroupSelector() {
+      document.querySelectorAll('#groupButtonsWrap .group-btn').forEach(btn => {
+        const g = btn.dataset.group;
+        const active = g === state.selectedGroup;
+        if (active) {
+          btn.className = `group-btn py-2 px-1 rounded-xl text-xs font-extrabold border transition whitespace-nowrap ${GROUP_META[g].btnActive}`;
+        } else {
+          btn.className = 'group-btn py-2 px-1 rounded-xl text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition whitespace-nowrap';
+        }
+      });
+
+      const groupItems = state.boardItems.filter(it => it.group === state.selectedGroup);
+      document.getElementById('groupStatusHeader').textContent = `📊 우리 모둠(${state.selectedGroup}) 테마 현황판`;
+      const countBadge = document.getElementById('groupMemberCountBadge');
+      countBadge.textContent = `현재 ${state.selectedGroup}: ${groupItems.length}건 / 4~5명`;
+      countBadge.className = `text-[11px] font-extrabold px-2 py-0.5 rounded-full border ${GROUP_META[state.selectedGroup].pill}`;
+    }
+
+    function renderGroupThemeStatus() {
+      const container = document.getElementById('groupThemeStatusList');
+      const groupItems = state.boardItems.filter(it => it.group === state.selectedGroup);
+
+      container.innerHTML = THEMES.map(theme => {
+        const matched = groupItems.filter(it => it.themeId === theme.id);
+        if (theme.id === 'other') {
+          return `
+            <div class="px-2.5 py-1.5 rounded-lg border border-violet-200 bg-violet-50/70 flex items-center justify-between gap-1">
+              <span class="font-bold text-slate-800 truncate">${escapeHtml(theme.label)}</span>
+              <span class="text-[10px] font-extrabold text-violet-700 shrink-0">자유 (${matched.length}건)</span>
+            </div>
+          `;
+        }
+        if (matched.length > 0) {
+          const names = matched.map(m => m.name).join(', ');
+          return `
+            <div class="px-2.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50 flex items-center justify-between gap-1" title="선택한 모둠원: ${escapeHtml(names)}">
+              <span class="font-bold text-slate-700 truncate">${escapeHtml(theme.label)}</span>
+              <span class="text-[10px] font-extrabold text-amber-800 shrink-0 truncate max-w-[72px]">🟠 ${escapeHtml(names)}</span>
+            </div>
+          `;
+        }
+        return `
+          <div class="px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50/70 flex items-center justify-between gap-1">
+            <span class="font-bold text-slate-800 truncate">${escapeHtml(theme.label)}</span>
+            <span class="text-[10px] font-extrabold text-emerald-700 shrink-0">🟢 선택 가능</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderThemeChoices() {
+      const grid = document.getElementById('themeChoiceGrid');
+      const groupItems = state.boardItems.filter(it => it.group === state.selectedGroup);
+
+      grid.innerHTML = THEMES.map(theme => {
+        const isSelected = state.selectedThemeId === theme.id;
+        const takenBy = theme.id !== 'other'
+          ? groupItems.find(it => it.themeId === theme.id)
+          : null;
+
+        const baseCls = isSelected
+          ? 'border-2 border-[#991b1b] bg-red-50 text-red-950 shadow-sm'
+          : takenBy
+            ? 'border border-amber-300 bg-amber-50/50 text-slate-600 hover:bg-amber-50'
+            : 'border border-slate-200 bg-white text-slate-800 hover:border-slate-300 hover:bg-slate-50';
+
+        return `
+          <button type="button" data-theme-id="${theme.id}" class="theme-pick-btn p-2 rounded-xl text-left transition ${baseCls}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-extrabold truncate">${escapeHtml(theme.label)}</span>
+              ${takenBy ? `<span class="text-[10px] font-extrabold text-amber-800 bg-amber-200/70 px-1.5 py-0.5 rounded shrink-0">${escapeHtml(takenBy.name)}</span>` : ''}
+            </div>
+            <div class="text-[10px] text-slate-500 mt-0.5 truncate">${escapeHtml(theme.desc)}</div>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.theme-pick-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedThemeId = btn.dataset.themeId;
+          document.getElementById('customThemeBox').classList.toggle('hidden', state.selectedThemeId !== 'other');
+          renderThemeChoices();
+        });
+      });
+
+      document.getElementById('customThemeBox').classList.toggle('hidden', state.selectedThemeId !== 'other');
+    }
+
+    function renderBoardFilterControls() {
+      document.querySelectorAll('.view-mode-btn').forEach(btn => {
+        const active = btn.dataset.view === state.boardView;
+        btn.className = active
+          ? 'view-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-white text-[#991b1b] shadow-sm'
+          : 'view-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900';
+      });
+
+      const chipWrap = document.getElementById('quickFilterChips');
+      if (state.boardView === 'all') {
+        chipWrap.classList.add('hidden');
+        chipWrap.innerHTML = '';
+        return;
+      }
+
+      chipWrap.classList.remove('hidden');
+      if (state.boardView === 'group') {
+        const options = ['ALL', ...GROUPS];
+        chipWrap.innerHTML = options.map(opt => {
+          const active = state.filterGroup === opt;
+          const count = opt === 'ALL'
+            ? state.boardItems.length
+            : state.boardItems.filter(i => i.group === opt).length;
+          const label = opt === 'ALL' ? `전체 모둠 묶음 (${count})` : `${opt} (${count})`;
+          const cls = active
+            ? 'bg-[#991b1b] text-white border-[#991b1b]'
+            : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100';
+          return `<button type="button" data-fg="${opt}" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold border transition ${cls}">${label}</button>`;
+        }).join('');
+
+        chipWrap.querySelectorAll('[data-fg]').forEach(b => {
+          b.addEventListener('click', () => {
+            state.filterGroup = b.dataset.fg;
+            renderBoardFilterControls();
+            renderSharedBoardList();
+          });
+        });
+      } else if (state.boardView === 'theme') {
+        const options = [{ id: 'ALL', label: '전체 기능 묶음' }, ...THEMES];
+        chipWrap.innerHTML = options.map(opt => {
+          const active = state.filterTheme === opt.id;
+          const count = opt.id === 'ALL'
+            ? state.boardItems.length
+            : state.boardItems.filter(i => i.themeId === opt.id).length;
+          const cls = active
+            ? 'bg-[#991b1b] text-white border-[#991b1b]'
+            : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100';
+          return `<button type="button" data-ft="${opt.id}" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold border transition ${cls}">${escapeHtml(opt.label)} (${count})</button>`;
+        }).join('');
+
+        chipWrap.querySelectorAll('[data-ft]').forEach(b => {
+          b.addEventListener('click', () => {
+            state.filterTheme = b.dataset.ft;
+            renderBoardFilterControls();
+            renderSharedBoardList();
+          });
+        });
+      }
+    }
+
+    function createBoardCardHtml(item) {
+      const gMeta = GROUP_META[item.group] || GROUP_META['1모둠'];
+      const tMeta = THEMES.find(t => t.id === item.themeId) || THEMES[0];
+      const themeText = item.themeLabel || tMeta.label;
+      return `
+        <div class="bg-white border border-slate-200 rounded-xl p-3 shadow-sm flex items-start justify-between gap-2.5">
+          <div class="space-y-1.5 min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md border ${gMeta.pill}">${escapeHtml(item.group)}</span>
+              <span class="text-xs font-extrabold text-slate-900">${escapeHtml(item.name)}</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-md border ${tMeta.badge}">${escapeHtml(themeText)}</span>
+            </div>
+            <p class="text-xs text-slate-700 leading-relaxed break-words">${escapeHtml(item.desc)}</p>
+          </div>
+          <button type="button" data-delete-id="${escapeHtml(item.id)}" class="text-slate-400 hover:text-rose-600 text-xs font-bold px-1.5 py-0.5 rounded-lg hover:bg-rose-50 transition shrink-0" title="삭제">
+            ✕
+          </button>
+        </div>
+      `;
+    }
+
+    function renderSharedBoardList() {
+      const listEl = document.getElementById('sharedBoardList');
+      document.getElementById('boardTotalBadge').textContent = `${state.boardItems.length}건`;
+
+      if (state.boardItems.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-slate-50 border border-dashed border-slate-300 rounded-2xl p-6 text-center space-y-1">
+            <div class="text-xl">🎄</div>
+            <p class="text-xs font-extrabold text-slate-700">아직 등록된 스마트 기능이 없습니다.</p>
+            <p class="text-[11px] text-slate-500">모둠원들과 테마가 겹치지 않게 상의한 뒤 첫 번째 아이디어를 등록해 보세요!</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.boardView === 'all') {
+        listEl.innerHTML = state.boardItems.map(createBoardCardHtml).join('');
+      } else if (state.boardView === 'group') {
+        const targetGroups = state.filterGroup === 'ALL' ? GROUPS : [state.filterGroup];
+        listEl.innerHTML = targetGroups.map(gName => {
+          const items = state.boardItems.filter(it => it.group === gName);
+          const gMeta = GROUP_META[gName] || GROUP_META['1모둠'];
+          return `
+            <div class="rounded-2xl border p-3 space-y-2 ${gMeta.box}">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black text-slate-900">🚩 ${gName} 아이디어 모음</span>
+                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full border ${gMeta.pill}">${items.length}명 등록</span>
+              </div>
+              ${items.length > 0
+                ? `<div class="space-y-2">${items.map(createBoardCardHtml).join('')}</div>`
+                : `<p class="text-[11px] text-slate-500 py-2 text-center">아직 ${gName}에 등록된 기능이 없습니다.</p>`}
+            </div>
+          `;
+        }).join('');
+      } else if (state.boardView === 'theme') {
+        const targetThemes = state.filterTheme === 'ALL'
+          ? THEMES
+          : THEMES.filter(t => t.id === state.filterTheme);
+        listEl.innerHTML = targetThemes.map(tObj => {
+          const items = state.boardItems.filter(it => it.themeId === tObj.id);
+          return `
+            <div class="rounded-2xl border border-slate-200 bg-slate-50/80 p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-md border ${tObj.badge}">${escapeHtml(tObj.label)}</span>
+                <span class="text-[11px] font-bold text-slate-600">${items.length}건</span>
+              </div>
+              ${items.length > 0
+                ? `<div class="space-y-2">${items.map(createBoardCardHtml).join('')}</div>`
+                : `<p class="text-[11px] text-slate-400 py-1.5 text-center">이 테마로 등록된 아이디어가 아직 없습니다.</p>`}
+            </div>
+          `;
+        }).join('');
+      }
+
+      listEl.querySelectorAll('[data-delete-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.dataset.deleteId;
+          const found = state.boardItems.find(x => String(x.id) === String(targetId));
+          const titleLabel = found ? `${found.group} ${found.name}` : '선택한 항목';
+          showConfirmModal('공유 보드 항목 삭제', `[${titleLabel}] 아이디어를 보드에서 삭제할까요?`, async () => {
+            if (isUsingFirestore && firestoreApi && firestoreCollectionRef && currentAuthUser) {
+              try {
+                await firestoreApi.deleteDoc(firestoreApi.doc(firestoreCollectionRef, targetId));
+                showToast('공유 보드에서 삭제했습니다.', '🗑️');
+              } catch (e) {
+                showToast('삭제 중 오류가 발생했습니다.', '⚠️');
+              }
+            } else {
+              state.boardItems = state.boardItems.filter(x => String(x.id) !== String(targetId));
+              saveLocalBoardItems(state.boardItems);
+              refreshAllTab2Views();
+              showToast('공유 보드에서 삭제했습니다.', '🗑️');
+            }
+          });
+        });
+      });
+    }
+
+    function refreshAllTab2Views() {
+      renderGroupSelector();
+      renderGroupThemeStatus();
+      renderThemeChoices();
+      renderBoardFilterControls();
+      renderSharedBoardList();
+    }
+
+    async function handleRegisterBoardItem() {
+      const nameEl = document.getElementById('studentNameInput');
+      const descEl = document.getElementById('ideaDescInput');
+      const customEl = document.getElementById('customThemeInput');
+
+      const name = nameEl.value.trim();
+      const desc = descEl.value.trim();
+      const customTheme = customEl.value.trim();
+
+      if (!name) {
+        showToast('이름을 입력해 주세요!', '✍️');
+        nameEl.focus();
+        return;
+      }
+      if (state.selectedThemeId === 'other' && !customTheme) {
+        showToast('기타 테마명을 직접 입력해 주세요!', '✨');
+        customEl.focus();
+        return;
+      }
+      if (!desc) {
+        showToast('내가 만들 스마트 기능 설명을 적어 주세요!', '💡');
+        descEl.focus();
+        return;
+      }
+
+      if (state.selectedThemeId !== 'other') {
+        const duplicate = state.boardItems.find(
+          it => it.group === state.selectedGroup && it.themeId === state.selectedThemeId
+        );
+        if (duplicate) {
+          showToast(`${state.selectedGroup}에서 이미 [${duplicate.name}] 친구가 선택한 테마예요! 다른 테마나 '기타'를 골라보세요.`, '🤝');
+          return;
+        }
+      }
+
+      const themeMeta = THEMES.find(t => t.id === state.selectedThemeId) || THEMES[0];
+      const themeLabel = state.selectedThemeId === 'other'
+        ? `✨ 기타(${customTheme})`
+        : themeMeta.label;
+
+      const payload = {
+        group: state.selectedGroup,
+        name,
+        themeId: state.selectedThemeId,
+        themeLabel,
+        desc,
+        createdAt: Date.now()
+      };
+
+      if (isUsingFirestore && firestoreApi && firestoreCollectionRef && currentAuthUser) {
+        try {
+          await firestoreApi.addDoc(firestoreCollectionRef, payload);
+          descEl.value = '';
+          if (state.selectedThemeId === 'other') customEl.value = '';
+          showToast(`${state.selectedGroup} 공유 보드에 등록되었습니다!`, '📌');
+        } catch (e) {
+          showToast('등록 중 네트워크 오류가 발생했습니다.', '⚠️');
+        }
+      } else {
+        const localItem = { id: 'local_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), ...payload };
+        state.boardItems.unshift(localItem);
+        saveLocalBoardItems(state.boardItems);
+        descEl.value = '';
+        if (state.selectedThemeId === 'other') customEl.value = '';
+        refreshAllTab2Views();
+        showToast(`${state.selectedGroup} 공유 보드에 등록되었습니다!`, '📌');
+      }
+    }
+
+    document.querySelectorAll('#groupButtonsWrap .group-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.selectedGroup = btn.dataset.group;
+        refreshAllTab2Views();
+      });
+    });
+
+    document.querySelectorAll('.view-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.boardView = btn.dataset.view;
+        renderBoardFilterControls();
+        renderSharedBoardList();
+      });
+    });
+
+    document.getElementById('btnRegisterBoard').addEventListener('click', handleRegisterBoardItem);
+    document.getElementById('ideaDescInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handleRegisterBoardItem();
+      }
+    });
+
+    // =========================================================================
+    // 8. [TAB 3] 기능 설정 빌더 (선풍기 제외: 4번 거실등 · 5번 가로등 · 7번 부저 · delay)
+    // =========================================================================
+    const LOCAL_SLOT3_KEY = 'smart_xmas_slot3_blocks_v3';
+
+    function loadSlot3Blocks() {
+      try {
+        const raw = localStorage.getItem(LOCAL_SLOT3_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          state.slot3Blocks = parsed.filter(b => !(b.type === 'led' && Number(b.pin) === 6));
+        }
+      } catch (e) {}
+    }
+
+    function saveSlot3Blocks() {
+      try {
+        localStorage.setItem(LOCAL_SLOT3_KEY, JSON.stringify(state.slot3Blocks));
+      } catch (e) {}
+    }
+
+    function getActiveBlocks() {
+      if (state.activeSlot === 'slot1') return PRESET_SLOT_1;
+      if (state.activeSlot === 'slot2') return PRESET_SLOT_2;
+      return state.slot3Blocks;
+    }
+
+    function renderSlotTabs() {
+      document.querySelectorAll('.slot-select-btn').forEach(btn => {
+        const slot = btn.dataset.slot;
+        const active = slot === state.activeSlot;
+        if (slot === 'slot3') {
+          btn.className = active
+            ? 'slot-select-btn p-2.5 rounded-xl border-2 border-amber-500 bg-amber-50 text-left shadow-sm transition'
+            : 'slot-select-btn p-2.5 rounded-xl border border-amber-300 bg-white hover:bg-amber-50/40 text-left transition';
+        } else {
+          btn.className = active
+            ? 'slot-select-btn p-2.5 rounded-xl border-2 border-[#991b1b] bg-red-50/60 text-left shadow-sm transition'
+            : 'slot-select-btn p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-left transition';
+        }
+      });
+
+      const isSlot3 = state.activeSlot === 'slot3';
+      document.getElementById('presetNoticeBanner').classList.toggle('hidden', isSlot3);
+      document.getElementById('slot3BuilderBox').classList.toggle('hidden', !isSlot3);
+      document.getElementById('btnClearBlocks').classList.toggle('hidden', !isSlot3);
+
+      const slotNames = {
+        slot1: '예시 1 3D 실행',
+        slot2: '예시 2 3D 실행',
+        slot3: '⭐ 슬롯 3 3D 실행'
+      };
+      document.getElementById('btnRun3DText').textContent = slotNames[state.activeSlot] || '3D 실행';
+    }
+
+    document.querySelectorAll('.slot-select-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (state.isSimRunning) window.stopActiveSimulation();
+        state.activeSlot = btn.dataset.slot;
+        renderSlotTabs();
+        renderBlockList();
+      });
+    });
+
+    window.clonePresetToSlot3 = function() {
+      const src = state.activeSlot === 'slot1' ? PRESET_SLOT_1 : PRESET_SLOT_2;
+      state.slot3Blocks = src.map((b, i) => ({ ...b, id: 'c_' + Date.now() + '_' + i }));
+      saveSlot3Blocks();
+      state.activeSlot = 'slot3';
+      renderSlotTabs();
+      renderBlockList();
+      updateLiveInoCode();
+      showToast('예시 블록을 ⭐ 슬롯 3으로 복사했습니다! 자유롭게 수정해 보세요.', '⭐');
+    };
+
+    function renderPianoKeyboard() {
+      const grid = document.getElementById('pianoKeyboardGrid');
+      grid.innerHTML = PIANO_NOTES.map(note => {
+        const selected = state.builderBuzzerMode === 'note' && state.builderSelectedNote.freq === note.freq;
+        const cls = selected
+          ? 'border-2 border-rose-600 bg-rose-500 text-white shadow-sm'
+          : note.low
+            ? 'border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-800'
+            : 'border border-slate-300 bg-white hover:bg-rose-50 text-slate-900';
+        return `
+          <button type="button" data-freq="${note.freq}" class="piano-key py-2 px-1 rounded-xl text-center ${cls}">
+            <div class="text-xs font-extrabold">${note.name}</div>
+            <div class="text-[10px] opacity-80 font-mono">${note.freq}Hz</div>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.piano-key').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const freq = Number(btn.dataset.freq);
+          const found = PIANO_NOTES.find(n => n.freq === freq) || PIANO_NOTES[3];
+          state.builderBuzzerMode = 'note';
+          state.builderSelectedNote = found;
+          previewPianoBeep(found.freq);
+          renderBuilderOptions();
+        });
+      });
+    }
+
+    function renderBuilderOptions() {
+      document.querySelectorAll('#deviceTabButtons .device-pick-btn').forEach(btn => {
+        const active = btn.dataset.device === state.builderDevice;
+        btn.className = active
+          ? 'device-pick-btn py-2 px-2 rounded-xl text-xs font-extrabold border-2 border-[#991b1b] bg-red-50 text-red-950 shadow-sm transition'
+          : 'device-pick-btn py-2 px-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition';
+      });
+
+      const isLed = state.builderDevice === 'pin4' || state.builderDevice === 'pin5';
+      const isBuzzer = state.builderDevice === 'pin7';
+      const isDelay = state.builderDevice === 'delay';
+
+      document.getElementById('optPanelLed').classList.toggle('hidden', !isLed);
+      document.getElementById('optPanelBuzzer').classList.toggle('hidden', !isBuzzer);
+      document.getElementById('optPanelDelay').classList.toggle('hidden', !isDelay);
+
+      if (isLed) {
+        const label = state.builderDevice === 'pin4' ? '💡 4번 거실등' : '🌲 5번 가로등';
+        document.getElementById('ledOptionTitle').textContent = `${label} 상태 선택`;
+
+        const highBtn = document.getElementById('btnLedHigh');
+        const lowBtn = document.getElementById('btnLedLow');
+        if (state.builderLedState === 'HIGH') {
+          highBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold border-2 border-amber-400 bg-amber-50 text-amber-950 transition';
+          lowBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 transition';
+        } else {
+          highBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 transition';
+          lowBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold border-2 border-slate-700 bg-slate-800 text-white transition';
+        }
+      }
+
+      if (isBuzzer) {
+        renderPianoKeyboard();
+        const noToneBtn = document.getElementById('btnModeNoTone');
+        const isNoTone = state.builderBuzzerMode === 'notone';
+        noToneBtn.className = isNoTone
+          ? 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold border-2 border-slate-800 bg-slate-800 text-white transition'
+          : 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-700 transition';
+
+        document.getElementById('buzzerDurationRow').classList.toggle('hidden', isNoTone);
+
+        document.querySelectorAll('#noteDurationButtons .dur-btn').forEach(b => {
+          const d = Number(b.dataset.dur);
+          const active = d === state.builderNoteDuration;
+          b.className = active
+            ? 'dur-btn px-2.5 py-1 rounded-lg text-xs font-extrabold border-2 border-rose-600 bg-rose-50 text-rose-900'
+            : 'dur-btn px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50';
+        });
+
+        document.getElementById('articulationWrap').classList.toggle('hidden', state.builderNoteDuration === 0);
+      }
+
+      updateAddButtonHint();
+    }
+
+    function updateAddButtonHint() {
+      const hintEl = document.getElementById('addPreviewHint');
+      if (state.builderDevice === 'pin4') {
+        hintEl.textContent = `(4번 거실등 ${state.builderLedState === 'HIGH' ? '켜기' : '끄기'})`;
+      } else if (state.builderDevice === 'pin5') {
+        hintEl.textContent = `(5번 가로등 ${state.builderLedState === 'HIGH' ? '켜기' : '끄기'})`;
+      } else if (state.builderDevice === 'pin7') {
+        if (state.builderBuzzerMode === 'notone') {
+          hintEl.textContent = '(7번 부저 소리 끄기 noTone)';
+        } else {
+          const n = state.builderSelectedNote;
+          const durTxt = state.builderNoteDuration === 0 ? '계속 울림' : `${state.builderNoteDuration / 1000}초`;
+          hintEl.textContent = `(7번 부저 '${n.name}' ${n.freq}Hz · ${durTxt})`;
+        }
+      } else if (state.builderDevice === 'delay') {
+        const sec = Math.max(0.05, Number(document.getElementById('delaySecInput').value) || 1);
+        const ms = Math.round(sec * 1000);
+        document.getElementById('delayConvertedMsLabel').textContent = `(= delay(${ms});)`;
+        hintEl.textContent = `(${sec}초 시간 대기)`;
+      }
+    }
+
+    document.querySelectorAll('#deviceTabButtons .device-pick-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.builderDevice = btn.dataset.device;
+        renderBuilderOptions();
+      });
+    });
+
+    window.selectLedState = function(st) {
+      state.builderLedState = st;
+      renderBuilderOptions();
+    };
+
+    window.selectBuzzerMuteMode = function() {
+      state.builderBuzzerMode = 'notone';
+      renderBuilderOptions();
+    };
+
+    document.querySelectorAll('#noteDurationButtons .dur-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.builderNoteDuration = Number(btn.dataset.dur);
+        renderBuilderOptions();
+      });
+    });
+
+    window.setDelaySecPreset = function(sec) {
+      document.getElementById('delaySecInput').value = sec;
+      updateAddButtonHint();
+    };
+
+    document.getElementById('delaySecInput').addEventListener('input', updateAddButtonHint);
+
+    document.getElementById('btnAddActionBlock').addEventListener('click', () => {
+      if (state.activeSlot !== 'slot3') return;
+      let newBlock = null;
+      const uid = 'b_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+
+      if (state.builderDevice === 'pin4' || state.builderDevice === 'pin5') {
+        const pin = state.builderDevice === 'pin4' ? 4 : 5;
+        newBlock = { id: uid, type: 'led', pin, state: state.builderLedState };
+      } else if (state.builderDevice === 'pin7') {
+        if (state.builderBuzzerMode === 'notone') {
+          newBlock = { id: uid, type: 'notone' };
+        } else {
+          const n = state.builderSelectedNote;
+          const gap = state.builderNoteDuration > 0 && document.getElementById('chkArticulation').checked;
+          newBlock = {
+            id: uid,
+            type: 'tone',
+            freq: n.freq,
+            noteLabel: `${n.name} (${n.code} · ${n.freq}Hz)`,
+            duration: state.builderNoteDuration,
+            gap
+          };
+        }
+      } else if (state.builderDevice === 'delay') {
+        const sec = Math.max(0.05, Math.min(60, Number(document.getElementById('delaySecInput').value) || 1));
+        newBlock = { id: uid, type: 'delay', ms: Math.round(sec * 1000) };
+      }
+
+      if (newBlock) {
+        state.slot3Blocks.push(newBlock);
+        saveSlot3Blocks();
+        renderBlockList();
+        updateLiveInoCode();
+      }
+    });
+
+    function describeBlock(block) {
+      if (block.type === 'led') {
+        const isOn = block.state === 'HIGH';
+        const name = block.pin === 4 ? '4번 거실등' : '5번 가로등';
+        const icon = block.pin === 4 ? '💡' : '🌲';
+        return {
+          icon,
+          title: `${name} ${isOn ? '켜기 (HIGH)' : '끄기 (LOW · 절전)'}`,
+          code: `digitalWrite(${block.pin}, ${block.state});`,
+          badgeCls: isOn ? 'bg-amber-100 text-amber-950 border-amber-300' : 'bg-slate-200 text-slate-700 border-slate-300'
+        };
+      }
+      if (block.type === 'tone') {
+        const durText = block.duration > 0 ? `${(block.duration / 1000).toFixed(2).replace(/\.?0+$/, '')}초` : '계속 울림';
+        return {
+          icon: '🔔',
+          title: `7번 부저: ${block.noteLabel || block.freq + 'Hz'} (${durText})`,
+          code: block.duration > 0
+            ? `tone(7, ${block.freq}); delay(${block.duration});${block.gap ? ' noTone(7);' : ''}`
+            : `tone(7, ${block.freq});`,
+          badgeCls: 'bg-rose-100 text-rose-900 border-rose-300'
+        };
+      }
+      if (block.type === 'notone') {
+        return {
+          icon: '🔇',
+          title: '7번 부저 소리 끄기',
+          code: 'noTone(7);',
+          badgeCls: 'bg-slate-200 text-slate-700 border-slate-300'
+        };
+      }
+      const secStr = (block.ms / 1000).toFixed(2).replace(/\.?0+$/, '');
+      return {
+        icon: '⏱️',
+        title: `${secStr}초 동안 시간 대기`,
+        code: `delay(${block.ms});`,
+        badgeCls: 'bg-indigo-100 text-indigo-900 border-indigo-300'
+      };
+    }
+
+    function renderBlockList() {
+      const blocks = getActiveBlocks();
+      const isEditable = state.activeSlot === 'slot3';
+      const container = document.getElementById('blockListContainer');
+      document.getElementById('blockTotalLabel').textContent = `총 ${blocks.length}단계`;
+
+      if (blocks.length === 0) {
+        container.innerHTML = `
+          <div class="bg-slate-50 border border-dashed border-slate-300 rounded-2xl p-5 text-center space-y-1">
+            <p class="text-xs font-extrabold text-slate-700">⭐ 슬롯 3이 비어 있습니다.</p>
+            <p class="text-[11px] text-slate-500">위에서 4번 거실등, 5번 가로등, 7번 부저, 시간 대기를 골라 [+ 추가]를 눌러 보세요!</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = blocks.map((blk, idx) => {
+        const info = describeBlock(blk);
+        const isRunningHere = state.isSimRunning && state.runningIndex === idx;
+        return `
+          <div class="bg-white border border-slate-200 rounded-xl px-3 py-2 flex items-center justify-between gap-2 transition ${isRunningHere ? 'running-block' : ''}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-5 h-5 rounded-full bg-slate-800 text-white text-[10px] font-black flex items-center justify-center shrink-0">${idx + 1}</span>
+              <span class="text-base shrink-0">${info.icon}</span>
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(info.title)}</div>
+                <div class="text-[10px] font-mono text-slate-500 truncate">${escapeHtml(info.code)}</div>
+              </div>
+            </div>
+            ${isEditable ? `
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-move-up="${idx}" class="px-1.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold" title="위로">▲</button>
+                <button type="button" data-move-down="${idx}" class="px-1.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold" title="아래로">▼</button>
+                <button type="button" data-del-idx="${idx}" class="px-1.5 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px] font-extrabold" title="삭제">✕</button>
+              </div>
+            ` : `
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded border shrink-0 ${info.badgeCls}">예시</span>
+            `}
+          </div>
+        `;
+      }).join('');
+
+      if (isEditable) {
+        container.querySelectorAll('[data-move-up]').forEach(b => {
+          b.addEventListener('click', () => {
+            const idx = Number(b.dataset.moveUp);
+            if (idx <= 0) return;
+            const tmp = state.slot3Blocks[idx - 1];
+            state.slot3Blocks[idx - 1] = state.slot3Blocks[idx];
+            state.slot3Blocks[idx] = tmp;
+            saveSlot3Blocks();
+            renderBlockList();
+            updateLiveInoCode();
+          });
+        });
+        container.querySelectorAll('[data-move-down]').forEach(b => {
+          b.addEventListener('click', () => {
+            const idx = Number(b.dataset.moveDown);
+            if (idx >= state.slot3Blocks.length - 1) return;
+            const tmp = state.slot3Blocks[idx + 1];
+            state.slot3Blocks[idx + 1] = state.slot3Blocks[idx];
+            state.slot3Blocks[idx] = tmp;
+            saveSlot3Blocks();
+            renderBlockList();
+            updateLiveInoCode();
+          });
+        });
+        container.querySelectorAll('[data-del-idx]').forEach(b => {
+          b.addEventListener('click', () => {
+            const idx = Number(b.dataset.delIdx);
+            state.slot3Blocks.splice(idx, 1);
+            saveSlot3Blocks();
+            renderBlockList();
+            updateLiveInoCode();
+          });
+        });
+      }
+    }
+
+    window.askClearSlot3 = function() {
+      if (state.slot3Blocks.length === 0) {
+        showToast('이미 슬롯 3이 비어 있습니다.', 'ℹ️');
+        return;
+      }
+      showConfirmModal('⭐ 슬롯 3 전체 비우기', '슬롯 3에 조립한 모든 동작 블록을 비우고 처음부터 다시 만들까요?', () => {
+        if (state.isSimRunning) window.stopActiveSimulation();
+        state.slot3Blocks = [];
+        saveSlot3Blocks();
+        renderBlockList();
+        updateLiveInoCode();
+        showToast('⭐ 슬롯 3을 모두 비웠습니다.', '🧹');
+      });
+    };
+
+    // =========================================================================
+    // 9. 3D 시뮬레이션 실행기 (▶ 3D 실행 / ⏹ 정지)
+    // =========================================================================
+    function sleepSim(ms, token) {
+      return new Promise(resolve => {
+        setTimeout(() => resolve(state.simRunToken === token && state.isSimRunning), ms);
+      });
+    }
+
+    window.runActiveSlotSimulation = async function() {
+      const blocks = getActiveBlocks();
+      if (blocks.length === 0) {
+        showToast('실행할 블록이 없습니다. 먼저 동작 블록을 추가해 주세요!', '⚠️');
+        return;
+      }
+
+      if (state.isSimRunning) window.stopActiveSimulation();
+
+      initAudio();
+      const token = ++state.simRunToken;
+      state.isSimRunning = true;
+      state.runningIndex = -1;
+
+      state.pin4 = false;
+      state.pin5 = false;
+      stopPin7Tone();
+      syncHardwareUI();
+
+      const slotTitle = state.activeSlot === 'slot1'
+        ? '예시 1 (절전 타이머)'
+        : state.activeSlot === 'slot2'
+          ? '예시 2 (징글벨 & 조명쇼)'
+          : '⭐ 슬롯 3 (내 기능)';
+      document.getElementById('simRunningText').textContent = `${slotTitle} 실행 중...`;
+      document.getElementById('simRunningBadge').classList.remove('hidden');
+      document.getElementById('btnRun3D').classList.add('hidden');
+      document.getElementById('btnStop3D').classList.remove('hidden');
+
+      for (let i = 0; i < blocks.length; i++) {
+        if (!state.isSimRunning || state.simRunToken !== token) break;
+        state.runningIndex = i;
+        renderBlockList();
+
+        const blk = blocks[i];
+        if (blk.type === 'led') {
+          if (blk.pin === 4) state.pin4 = blk.state === 'HIGH';
+          if (blk.pin === 5) state.pin5 = blk.state === 'HIGH';
+          syncHardwareUI();
+          const ok = await sleepSim(120, token);
+          if (!ok) break;
+        } else if (blk.type === 'tone') {
+          playPin7Tone(blk.freq);
+          if (blk.duration > 0) {
+            const ok = await sleepSim(blk.duration, token);
+            if (!ok) break;
+            stopPin7Tone();
+            if (blk.gap) {
+              const okGap = await sleepSim(50, token);
+              if (!okGap) break;
+            }
+          } else {
+            const ok = await sleepSim(120, token);
+            if (!ok) break;
+          }
+        } else if (blk.type === 'notone') {
+          stopPin7Tone();
+          const ok = await sleepSim(100, token);
+          if (!ok) break;
+        } else if (blk.type === 'delay') {
+          const ok = await sleepSim(blk.ms, token);
+          if (!ok) break;
+        }
+      }
+
+      if (state.simRunToken === token && state.isSimRunning) {
+        state.isSimRunning = false;
+        state.runningIndex = -1;
+        document.getElementById('simRunningBadge').classList.add('hidden');
+        document.getElementById('btnRun3D').classList.remove('hidden');
+        document.getElementById('btnStop3D').classList.add('hidden');
+        renderBlockList();
+        showToast(`${slotTitle} 3D 실행이 완료되었습니다!`, '🎉');
+      }
+    };
+
+    window.stopActiveSimulation = function() {
+      state.simRunToken++;
+      state.isSimRunning = false;
+      state.runningIndex = -1;
+      stopPin7Tone();
+      document.getElementById('simRunningBadge').classList.add('hidden');
+      document.getElementById('btnRun3D').classList.remove('hidden');
+      document.getElementById('btnStop3D').classList.add('hidden');
+      renderBlockList();
+    };
+
+    // =========================================================================
+    // 10. 아두이노(.ino) C++ 코드 실시간 생성 & 클립보드 복사 (핀 4, 5, 7 전용)
+    // =========================================================================
+    function convertBlocksToCpp(blocks, indent = '  ') {
+      if (!blocks || blocks.length === 0) {
+        return `${indent}// 아직 ⭐ 슬롯 3에 추가된 동작이 없습니다.`;
+      }
+      const lines = [];
+      blocks.forEach(blk => {
+        if (blk.type === 'led') {
+          const desc = blk.pin === 4 ? '4번 거실등' : '5번 가로등';
+          const act = blk.state === 'HIGH' ? '켜기' : '끄기(절전)';
+          lines.push(`${indent}digitalWrite(${blk.pin}, ${blk.state}); // ${desc} ${act}`);
+        } else if (blk.type === 'tone') {
+          if (blk.duration > 0) {
+            lines.push(`${indent}tone(7, ${blk.freq}); // ${blk.noteLabel || blk.freq + 'Hz'}`);
+            lines.push(`${indent}delay(${blk.duration});`);
+            lines.push(`${indent}noTone(7);`);
+            if (blk.gap) {
+              lines.push(`${indent}delay(50); // 음 구분 끊기`);
+            }
+          } else {
+            lines.push(`${indent}tone(7, ${blk.freq}); // ${blk.noteLabel || blk.freq + 'Hz'} 계속 울림`);
+          }
+        } else if (blk.type === 'notone') {
+          lines.push(`${indent}noTone(7); // 7번 부저 소리 끄기`);
+        } else if (blk.type === 'delay') {
+          lines.push(`${indent}delay(${blk.ms}); // ${blk.ms / 1000}초 대기`);
+        }
+      });
+      return lines.join('\n');
+    }
+
+    function generateFullInoCode() {
+      return `/*
+ * 🎄 에너지 절약형 스마트 크리스마스 하우스
+ * 사용 핀: 4번(거실등 LED), 5번(가로등 LED), 7번(피에조 부저)
+ * 시리얼 모니터 설정: 9600 보드레이트 / [줄 바꿈 없음] 권장
+ *   - '3' 입력: ⭐ 내가 만든 슬롯 3 스마트 기능 실행!
+ *   - '1' 입력: 예시 1 (절전 타이머)
+ *   - '2' 입력: 예시 2 (징글벨 & 조명쇼)
+ *   - 'a'/'b': 4번 거실등 켜기/끄기 | 'c'/'d': 5번 가로등 켜기/끄기
+ *   - 'g'/'h': 7번 부저 경보음/끄기 | '0': 전체 끄기
+ */
+
+const int PIN_LIVING_LED = 4; // 4번 거실등
+const int PIN_STREET_LED = 5; // 5번 가로등
+const int PIN_BUZZER     = 7; // 7번 피에조 부저
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(PIN_LIVING_LED, OUTPUT);
+  pinMode(PIN_STREET_LED, OUTPUT);
+  pinMode(PIN_BUZZER, OUTPUT);
+
+  digitalWrite(PIN_LIVING_LED, LOW);
+  digitalWrite(PIN_STREET_LED, LOW);
+  noTone(PIN_BUZZER);
+
+  Serial.println("=== 스마트 크리스마스 하우스 준비 완료! ===");
+  Serial.println("시리얼 모니터에 '3'을 입력하면 내 스마트 기능이 실행됩니다.");
+}
+
+// 예시 1: 절전 타이머 (시리얼 '1')
+void runExample1() {
+${convertBlocksToCpp(PRESET_SLOT_1, '  ')}
+}
+
+// 예시 2: 징글벨 & 조명쇼 (시리얼 '2')
+void runExample2() {
+${convertBlocksToCpp(PRESET_SLOT_2, '  ')}
+}
+
+// ⭐ 슬롯 3: 내가 설계한 스마트 하우스 기능 (시리얼 '3')
+void runMySmartSlot3() {
+${convertBlocksToCpp(state.slot3Blocks, '  ')}
+}
+
+void loop() {
+  if (Serial.available() > 0) {
+    char cmd = Serial.read();
+    if (cmd == '\\n' || cmd == '\\r') return; // 줄바꿈 문자 무시
+
+    if (cmd == '3') {
+      Serial.println("[슬롯 3] 내 스마트 기능 실행!");
+      runMySmartSlot3();
+    } else if (cmd == '1') {
+      Serial.println("[예시 1] 절전 타이머 실행!");
+      runExample1();
+    } else if (cmd == '2') {
+      Serial.println("[예시 2] 징글벨 & 조명쇼 실행!");
+      runExample2();
+    } else if (cmd == 'a') {
+      digitalWrite(PIN_LIVING_LED, HIGH);
+    } else if (cmd == 'b') {
+      digitalWrite(PIN_LIVING_LED, LOW);
+    } else if (cmd == 'c') {
+      digitalWrite(PIN_STREET_LED, HIGH);
+    } else if (cmd == 'd') {
+      digitalWrite(PIN_STREET_LED, LOW);
+    } else if (cmd == 'g') {
+      tone(PIN_BUZZER, 1800);
+    } else if (cmd == 'h') {
+      noTone(PIN_BUZZER);
+    } else if (cmd == '0') {
+      digitalWrite(PIN_LIVING_LED, LOW);
+      digitalWrite(PIN_STREET_LED, LOW);
+      noTone(PIN_BUZZER);
+    }
+  }
+}`;
+    }
+
+    function updateLiveInoCode() {
+      const pre = document.getElementById('liveInoCodePre');
+      if (pre) pre.textContent = generateFullInoCode();
+    }
+
+    window.toggleLiveCodeDrawer = function() {
+      state.codeDrawerOpen = !state.codeDrawerOpen;
+      document.getElementById('liveInoCodePre').classList.toggle('hidden', !state.codeDrawerOpen);
+      document.getElementById('codeDrawerArrow').textContent = state.codeDrawerOpen ? '▼' : '▶';
+    };
+
+    window.copyFullInoCode = function() {
+      const code = generateFullInoCode();
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      let copied = false;
+      try {
+        copied = document.execCommand('copy');
+      } catch (e) {
+        copied = false;
+      }
+      document.body.removeChild(ta);
+
+      if (copied) {
+        showToast('전체 아두이노(.ino) 코드가 복사되었습니다! IDE에 Ctrl+A → Ctrl+V로 붙여넣으세요.', '📄');
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(() => {
+          showToast('전체 아두이노(.ino) 코드가 복사되었습니다!', '📄');
+        }).catch(() => {
+          showToast('아래 코드 미리보기 영역을 드래그해 복사해 주세요.', 'ℹ️');
+        });
+      } else {
+        showToast('아래 코드 미리보기 영역을 드래그해 복사해 주세요.', 'ℹ️');
+      }
+    };
+
+    document.getElementById('btnCopyInoHeader').addEventListener('click', window.copyFullInoCode);
+
+    // =========================================================================
+    // 11. 앱 초기화
+    // =========================================================================
+    let appBootstrapped = false;
+    function bootstrapSimulatorApp() {
+      if (appBootstrapped) return;
+      appBootstrapped = true;
+
+      loadSlot3Blocks();
+      initThreeJS();
+      animateScene();
+
+      refreshAllTab2Views();
+      initSharedBoardBackend();
+
+      renderSlotTabs();
+      renderBuilderOptions();
+      renderBlockList();
+      updateLiveInoCode();
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', bootstrapSimulatorApp);
+    } else {
+      bootstrapSimulatorApp();
+    }
+  </script>
+</body>
+</html>
