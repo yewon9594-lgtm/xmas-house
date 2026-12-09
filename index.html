@@ -596,18 +596,18 @@
     ];
 
     const PIANO_NOTES = [
-      { name: '낮은솔', code: 'G3', freq: 196, low: true },
-      { name: '낮은라', code: 'A3', freq: 220, low: true },
-      { name: '낮은시', code: 'B3', freq: 247, low: true },
-      { name: '도',     code: 'C4', freq: 262, low: false },
-      { name: '레',     code: 'D4', freq: 294, low: false },
-      { name: '미',     code: 'E4', freq: 330, low: false },
-      { name: '파',     code: 'F4', freq: 349, low: false },
-      { name: '솔',     code: 'G4', freq: 392, low: false },
-      { name: '라',     code: 'A4', freq: 440, low: false },
-      { name: '시',     code: 'B4', freq: 494, low: false },
-      { name: '높은도', code: 'C5', freq: 523, low: false },
-      { name: '높은레', code: 'D5', freq: 587, low: false }
+      { name: '낮은솔', code: 'G4', freq: 392,  low: true },
+      { name: '낮은라', code: 'A4', freq: 440,  low: true },
+      { name: '낮은시', code: 'B4', freq: 494,  low: true },
+      { name: '도',     code: 'C5', freq: 523,  low: false },
+      { name: '레',     code: 'D5', freq: 587,  low: false },
+      { name: '미',     code: 'E5', freq: 659,  low: false },
+      { name: '파',     code: 'F5', freq: 698,  low: false },
+      { name: '솔',     code: 'G5', freq: 784,  low: false },
+      { name: '라',     code: 'A5', freq: 880,  low: false },
+      { name: '시',     code: 'B5', freq: 988,  low: false },
+      { name: '높은도', code: 'C6', freq: 1047, low: false },
+      { name: '높은레', code: 'D6', freq: 1175, low: false }
     ];
 
     // 예시 1: 절전 타이머 (4·5번 조명 + 6번 선풍기 PWM 가동 후 자동 절전 종료)
@@ -615,12 +615,12 @@
       { id: 'p1_1', type: 'led', pin: 4, state: 'HIGH' },
       { id: 'p1_2', type: 'led', pin: 5, state: 'HIGH' },
       { id: 'p1_3', type: 'fan', pin: 6, state: 'HIGH' },
-      { id: 'p1_4', type: 'tone', freq: 523, noteLabel: '높은도 (C5 · 523Hz)', duration: 250, gap: true },
+      { id: 'p1_4', type: 'tone', freq: 1047, noteLabel: '높은도 (C6 · 1047Hz)', duration: 250, gap: true },
       { id: 'p1_5', type: 'delay', ms: 3000 },
       { id: 'p1_6', type: 'fan', pin: 6, state: 'LOW' },
       { id: 'p1_7', type: 'led', pin: 4, state: 'LOW' },
       { id: 'p1_8', type: 'led', pin: 5, state: 'LOW' },
-      { id: 'p1_9', type: 'tone', freq: 262, noteLabel: '도 (C4 · 262Hz)', duration: 250, gap: true }
+      { id: 'p1_9', type: 'tone', freq: 523, noteLabel: '도 (C5 · 523Hz)', duration: 250, gap: true }
     ];
 
     // 예시 2: 징글벨 & 조명·선풍기 쇼
@@ -628,22 +628,22 @@
       { id: 'p2_0', type: 'fan', pin: 6, state: 'HIGH' },
       { id: 'p2_1', type: 'led', pin: 4, state: 'HIGH' },
       { id: 'p2_2', type: 'led', pin: 5, state: 'LOW' },
-      { id: 'p2_3', type: 'tone', freq: 330, noteLabel: '미 (E4 · 330Hz)', duration: 250, gap: true },
+      { id: 'p2_3', type: 'tone', freq: 659, noteLabel: '미 (E5 · 659Hz)', duration: 250, gap: true },
       { id: 'p2_4', type: 'led', pin: 4, state: 'LOW' },
       { id: 'p2_5', type: 'led', pin: 5, state: 'HIGH' },
-      { id: 'p2_6', type: 'tone', freq: 330, noteLabel: '미 (E4 · 330Hz)', duration: 250, gap: true },
+      { id: 'p2_6', type: 'tone', freq: 659, noteLabel: '미 (E5 · 659Hz)', duration: 250, gap: true },
       { id: 'p2_7', type: 'led', pin: 4, state: 'HIGH' },
-      { id: 'p2_8', type: 'tone', freq: 330, noteLabel: '미 (E4 · 330Hz)', duration: 500, gap: true },
+      { id: 'p2_8', type: 'tone', freq: 659, noteLabel: '미 (E5 · 659Hz)', duration: 500, gap: true },
       { id: 'p2_9', type: 'led', pin: 5, state: 'LOW' },
-      { id: 'p2_10', type: 'tone', freq: 330, noteLabel: '미 (E4 · 330Hz)', duration: 250, gap: true },
+      { id: 'p2_10', type: 'tone', freq: 659, noteLabel: '미 (E5 · 659Hz)', duration: 250, gap: true },
       { id: 'p2_11', type: 'led', pin: 5, state: 'HIGH' },
-      { id: 'p2_12', type: 'tone', freq: 330, noteLabel: '미 (E4 · 330Hz)', duration: 250, gap: true },
-      { id: 'p2_13', type: 'tone', freq: 330, noteLabel: '미 (E4 · 330Hz)', duration: 500, gap: true },
-      { id: 'p2_14', type: 'tone', freq: 330, noteLabel: '미 (E4 · 330Hz)', duration: 250, gap: true },
-      { id: 'p2_15', type: 'tone', freq: 392, noteLabel: '솔 (G4 · 392Hz)', duration: 250, gap: true },
-      { id: 'p2_16', type: 'tone', freq: 262, noteLabel: '도 (C4 · 262Hz)', duration: 250, gap: true },
-      { id: 'p2_17', type: 'tone', freq: 294, noteLabel: '레 (D4 · 294Hz)', duration: 250, gap: true },
-      { id: 'p2_18', type: 'tone', freq: 330, noteLabel: '미 (E4 · 330Hz)', duration: 800, gap: true },
+      { id: 'p2_12', type: 'tone', freq: 659, noteLabel: '미 (E5 · 659Hz)', duration: 250, gap: true },
+      { id: 'p2_13', type: 'tone', freq: 659, noteLabel: '미 (E5 · 659Hz)', duration: 500, gap: true },
+      { id: 'p2_14', type: 'tone', freq: 659, noteLabel: '미 (E5 · 659Hz)', duration: 250, gap: true },
+      { id: 'p2_15', type: 'tone', freq: 784, noteLabel: '솔 (G5 · 784Hz)', duration: 250, gap: true },
+      { id: 'p2_16', type: 'tone', freq: 523, noteLabel: '도 (C5 · 523Hz)', duration: 250, gap: true },
+      { id: 'p2_17', type: 'tone', freq: 587, noteLabel: '레 (D5 · 587Hz)', duration: 250, gap: true },
+      { id: 'p2_18', type: 'tone', freq: 659, noteLabel: '미 (E5 · 659Hz)', duration: 800, gap: true },
       { id: 'p2_19', type: 'fan', pin: 6, state: 'LOW' },
       { id: 'p2_20', type: 'led', pin: 4, state: 'LOW' },
       { id: 'p2_21', type: 'led', pin: 5, state: 'LOW' }
@@ -675,12 +675,12 @@
       builderDevice: 'pin4',
       builderLedState: 'HIGH',
       builderBuzzerMode: 'note', // 'note' | 'notone'
-      builderSelectedNote: PIANO_NOTES[3], // 도 (C4 · 262Hz)
+      builderSelectedNote: PIANO_NOTES[3], // 도 (C5 · 523Hz)
       builderNoteDuration: 250,
       slot3Blocks: [
         { id: 'init_1', type: 'led', pin: 4, state: 'HIGH' },
         { id: 'init_2', type: 'fan', pin: 6, state: 'HIGH' },
-        { id: 'init_3', type: 'tone', freq: 523, noteLabel: '높은도 (C5 · 523Hz)', duration: 250, gap: true },
+        { id: 'init_3', type: 'tone', freq: 1047, noteLabel: '높은도 (C6 · 1047Hz)', duration: 250, gap: true },
         { id: 'init_4', type: 'delay', ms: 2000 },
         { id: 'init_5', type: 'fan', pin: 6, state: 'LOW' },
         { id: 'init_6', type: 'led', pin: 4, state: 'LOW' }
@@ -742,8 +742,8 @@
     // 3. Web Audio API (7번 피에조 부저 실제 사운드 & 피아노 미리듣기)
     // =========================================================================
     let audioCtx = null;
-    let activeOsc = null;
-    let activeGain = null;
+    let activeAudioVoice = null;
+    let previewAudioVoice = null;
 
     function initAudio() {
       if (!audioCtx) {
@@ -755,6 +755,65 @@
       if (audioCtx && audioCtx.state === 'suspended') {
         audioCtx.resume().catch(() => {});
       }
+    }
+
+    function releaseVoiceSmoothly(voice) {
+      if (!voice || !audioCtx) return;
+      const { oscSine, oscTri, sineGain, triGain, masterGain } = voice;
+      try {
+        const now = audioCtx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        const curVal = Math.max(masterGain.gain.value || 0.0001, 0.0001);
+        masterGain.gain.setValueAtTime(curVal, now);
+        masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.025);
+        oscSine.stop(now + 0.03);
+        oscTri.stop(now + 0.03);
+        oscSine.onended = () => {
+          try { oscSine.disconnect(); } catch (e) {}
+          try { oscTri.disconnect(); } catch (e) {}
+          try { sineGain.disconnect(); } catch (e) {}
+          try { triGain.disconnect(); } catch (e) {}
+          try { masterGain.disconnect(); } catch (e) {}
+        };
+      } catch (e) {
+        try { oscSine.disconnect(); } catch (err) {}
+        try { oscTri.disconnect(); } catch (err) {}
+        try { masterGain.disconnect(); } catch (err) {}
+      }
+    }
+
+    // 기본음(Sine) + 부드러운 배음(Triangle) 조합으로 계이름 음높이가 또렷이 구분되는 합성기
+    function createClearNoteVoice(freq) {
+      const now = audioCtx.currentTime;
+      const oscSine = audioCtx.createOscillator();
+      const oscTri = audioCtx.createOscillator();
+      const sineGain = audioCtx.createGain();
+      const triGain = audioCtx.createGain();
+      const masterGain = audioCtx.createGain();
+
+      oscSine.type = 'sine';
+      oscTri.type = 'triangle';
+      oscSine.frequency.setValueAtTime(freq, now);
+      oscTri.frequency.setValueAtTime(freq, now);
+
+      sineGain.gain.setValueAtTime(0.15, now);
+      triGain.gain.setValueAtTime(0.08, now);
+
+      // 팝 노이즈 없는 부드러운 어택 & 자연스러운 음 구분 엔벨로프
+      masterGain.gain.setValueAtTime(0.0001, now);
+      masterGain.gain.linearRampToValueAtTime(1.0, now + 0.012);
+      masterGain.gain.exponentialRampToValueAtTime(0.78, now + 0.14);
+
+      oscSine.connect(sineGain);
+      oscTri.connect(triGain);
+      sineGain.connect(masterGain);
+      triGain.connect(masterGain);
+      masterGain.connect(audioCtx.destination);
+
+      oscSine.start(now);
+      oscTri.start(now);
+
+      return { oscSine, oscTri, sineGain, triGain, masterGain };
     }
 
     function playPin7Tone(freq) {
@@ -771,30 +830,15 @@
 
       stopRawOscillator();
       try {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(state.pin7Freq, audioCtx.currentTime);
-        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        activeOsc = osc;
-        activeGain = gain;
+        activeAudioVoice = createClearNoteVoice(state.pin7Freq);
       } catch (e) {}
     }
 
     function stopRawOscillator() {
-      if (activeOsc) {
-        try {
-          if (activeGain && audioCtx) {
-            activeGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.015);
-          }
-          activeOsc.stop(audioCtx ? audioCtx.currentTime + 0.02 : 0);
-        } catch (e) {}
-        try { activeOsc.disconnect(); } catch (e) {}
-        activeOsc = null;
-        activeGain = null;
+      if (activeAudioVoice) {
+        const voiceToStop = activeAudioVoice;
+        activeAudioVoice = null;
+        releaseVoiceSmoothly(voiceToStop);
       }
     }
 
@@ -808,17 +852,30 @@
       if (!state.soundOn) return;
       initAudio();
       if (!audioCtx) return;
+
+      if (previewAudioVoice) {
+        releaseVoiceSmoothly(previewAudioVoice);
+        previewAudioVoice = null;
+      }
+
       try {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        gain.gain.setValueAtTime(0.11, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.22);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.23);
+        const now = audioCtx.currentTime;
+        const voice = createClearNoteVoice(freq);
+        previewAudioVoice = voice;
+
+        // 피아노 건반 미리듣기: 0.24초 동안 또렷하게 음높이를 유지한 뒤 부드럽게 감쇠
+        voice.masterGain.gain.setValueAtTime(0.78, now + 0.22);
+        voice.masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+        voice.oscSine.stop(now + 0.35);
+        voice.oscTri.stop(now + 0.35);
+        voice.oscSine.onended = () => {
+          if (previewAudioVoice === voice) previewAudioVoice = null;
+          try { voice.oscSine.disconnect(); } catch (e) {}
+          try { voice.oscTri.disconnect(); } catch (e) {}
+          try { voice.sineGain.disconnect(); } catch (e) {}
+          try { voice.triGain.disconnect(); } catch (e) {}
+          try { voice.masterGain.disconnect(); } catch (e) {}
+        };
       } catch (e) {}
     }
 
@@ -2437,13 +2494,45 @@
     // =========================================================================
     const LOCAL_SLOT3_KEY = 'smart_xmas_slot3_blocks_v3';
 
+    // 이전 저음역(3~4옥타브) 블록이 저장되어 있으면 선명한 4~6옥타브 진동수로 자동 보정
+    const LEGACY_NOTE_UPGRADE_MAP = {
+      '낮은솔 (G3': PIANO_NOTES[0],
+      '낮은라 (A3': PIANO_NOTES[1],
+      '낮은시 (B3': PIANO_NOTES[2],
+      '도 (C4':     PIANO_NOTES[3],
+      '레 (D4':     PIANO_NOTES[4],
+      '미 (E4':     PIANO_NOTES[5],
+      '파 (F4':     PIANO_NOTES[6],
+      '솔 (G4':     PIANO_NOTES[7],
+      '라 (A4':     PIANO_NOTES[8],
+      '시 (B4':     PIANO_NOTES[9],
+      '높은도 (C5': PIANO_NOTES[10],
+      '높은레 (D5': PIANO_NOTES[11]
+    };
+
     function loadSlot3Blocks() {
       try {
         const raw = localStorage.getItem(LOCAL_SLOT3_KEY);
         if (!raw) return;
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) {
-          state.slot3Blocks = parsed;
+          let migrated = false;
+          state.slot3Blocks = parsed.map(blk => {
+            if (blk && blk.type === 'tone' && typeof blk.noteLabel === 'string') {
+              const prefix = Object.keys(LEGACY_NOTE_UPGRADE_MAP).find(k => blk.noteLabel.startsWith(k));
+              if (prefix) {
+                const target = LEGACY_NOTE_UPGRADE_MAP[prefix];
+                migrated = true;
+                return {
+                  ...blk,
+                  freq: target.freq,
+                  noteLabel: `${target.name} (${target.code} · ${target.freq}Hz)`
+                };
+              }
+            }
+            return blk;
+          });
+          if (migrated) saveSlot3Blocks();
         }
       } catch (e) {}
     }
@@ -2898,7 +2987,7 @@
           if (blk.pin === 4) state.pin4 = blk.state === 'HIGH';
           if (blk.pin === 5) state.pin5 = blk.state === 'HIGH';
           syncHardwareUI();
-          const ok = await sleepSim(120, token);
+          const ok = await sleepSim(25, token);
           if (!ok) break;
         } else if (blk.type === 'tone') {
           playPin7Tone(blk.freq);
