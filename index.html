@@ -378,11 +378,11 @@
           <!-- 상단 슬롯 선택 -->
           <div class="grid grid-cols-3 gap-1.5">
             <button type="button" data-slot="slot1" class="slot-select-btn p-2.5 rounded-xl border text-left transition">
-              <div class="text-[10px] font-bold text-slate-500">예시 1 (시리얼 '1')</div>
+              <div class="text-[10px] font-bold text-slate-500">예시 1 (참고용)</div>
               <div class="text-xs font-extrabold text-slate-800 mt-0.5">절전 타이머</div>
             </button>
             <button type="button" data-slot="slot2" class="slot-select-btn p-2.5 rounded-xl border text-left transition">
-              <div class="text-[10px] font-bold text-slate-500">예시 2 (시리얼 '2')</div>
+              <div class="text-[10px] font-bold text-slate-500">예시 2 (참고용)</div>
               <div class="text-xs font-extrabold text-slate-800 mt-0.5">징글벨 &amp; 조명쇼</div>
             </button>
             <button type="button" data-slot="slot3" class="slot-select-btn p-2.5 rounded-xl border-2 text-left transition">
@@ -507,13 +507,13 @@
             <div class="px-3.5 py-2.5 bg-slate-900 flex items-center justify-between gap-2">
               <button type="button" onclick="toggleLiveCodeDrawer()" class="text-xs font-extrabold text-amber-300 flex items-center gap-1.5 hover:text-amber-200">
                 <span id="codeDrawerArrow">▼</span>
-                <span>아두이노(.ino) 코드 미리보기 (핀 4·5·6·7 제어 / 시리얼 '3' 입력)</span>
+                <span>⭐ 슬롯 3 아두이노(.ino) 코드 미리보기 (시리얼 '3' 입력)</span>
               </button>
               <button type="button" onclick="copyFullInoCode()" class="bg-[#f5c242] hover:bg-[#fbd060] text-slate-950 text-[11px] font-black px-2.5 py-1 rounded-lg transition">
                 📄 코드 복사
               </button>
             </div>
-            <pre id="liveInoCodePre" class="p-3.5 text-[11px] leading-relaxed font-mono text-emerald-300 max-h-60 overflow-auto select-all"></pre>
+            <pre id="liveInoCodePre" class="p-3.5 text-[11px] leading-relaxed font-mono text-emerald-300 max-h-60 overflow-auto select-text"></pre>
           </div>
         </div>
 
@@ -2689,6 +2689,7 @@
       }
 
       if (newBlock) {
+        if (state.isSimRunning) window.stopActiveSimulation();
         state.slot3Blocks.push(newBlock);
         saveSlot3Blocks();
         renderBlockList();
@@ -2790,8 +2791,9 @@
       if (isEditable) {
         container.querySelectorAll('[data-move-up]').forEach(b => {
           b.addEventListener('click', () => {
+            if (state.isSimRunning) window.stopActiveSimulation();
             const idx = Number(b.dataset.moveUp);
-            if (idx <= 0) return;
+            if (!Number.isInteger(idx) || idx <= 0 || idx >= state.slot3Blocks.length) return;
             const tmp = state.slot3Blocks[idx - 1];
             state.slot3Blocks[idx - 1] = state.slot3Blocks[idx];
             state.slot3Blocks[idx] = tmp;
@@ -2802,8 +2804,9 @@
         });
         container.querySelectorAll('[data-move-down]').forEach(b => {
           b.addEventListener('click', () => {
+            if (state.isSimRunning) window.stopActiveSimulation();
             const idx = Number(b.dataset.moveDown);
-            if (idx >= state.slot3Blocks.length - 1) return;
+            if (!Number.isInteger(idx) || idx < 0 || idx >= state.slot3Blocks.length - 1) return;
             const tmp = state.slot3Blocks[idx + 1];
             state.slot3Blocks[idx + 1] = state.slot3Blocks[idx];
             state.slot3Blocks[idx] = tmp;
@@ -2814,7 +2817,9 @@
         });
         container.querySelectorAll('[data-del-idx]').forEach(b => {
           b.addEventListener('click', () => {
+            if (state.isSimRunning) window.stopActiveSimulation();
             const idx = Number(b.dataset.delIdx);
+            if (!Number.isInteger(idx) || idx < 0 || idx >= state.slot3Blocks.length) return;
             state.slot3Blocks.splice(idx, 1);
             saveSlot3Blocks();
             renderBlockList();
@@ -2986,13 +2991,7 @@
       return `/*
  * 🎄 에너지 절약형 스마트 크리스마스 하우스
  * 사용 핀: 4번(거실등 LED), 5번(가로등 LED), 6번(선풍기 ~6 PWM), 7번(피에조 부저)
- * 시리얼 모니터 설정: 9600 보드레이트 / [줄 바꿈 없음] 권장
- *   - '3' 입력: ⭐ 내가 만든 슬롯 3 스마트 기능 실행!
- *   - '1' 입력: 예시 1 (절전 타이머)
- *   - '2' 입력: 예시 2 (징글벨 & 조명쇼)
- *   - 'a'/'b': 4번 거실등 켜기/끄기 | 'c'/'d': 5번 가로등 켜기/끄기
- *   - 'e'/'f': 6번 선풍기 켜기(PWM 150)/끄기 | 'g'/'h': 7번 부저 켜기/끄기
- *   - '0': 전체 끄기
+ * 시리얼 모니터(9600, 줄 바꿈 없음): '3' 입력 → ⭐ 내가 만든 슬롯 3 기능 실행!
  */
 
 const int PIN_LIVING_LED = 4; // 4번 거실등
@@ -3000,20 +2999,12 @@ const int PIN_STREET_LED = 5; // 5번 가로등
 const int PIN_FAN        = 6; // 6번 선풍기 (~6 PWM 핀)
 const int PIN_BUZZER     = 7; // 7번 피에조 부저
 
-// 보드 리셋(찔끔 현상)을 방지하는 6번 선풍기 소프트 스타트 함수
-void turnFanOn(int targetSpeed = 150) {
-  analogWrite(PIN_FAN, 100);
-  delay(40);
-  analogWrite(PIN_FAN, 130);
-  delay(40);
-  analogWrite(PIN_FAN, 165); // 초기 정지 마찰 돌파
-  delay(60);
-  analogWrite(PIN_FAN, targetSpeed); // 검증된 PWM 150 속도 유지
-}
+void turnFanOn(int targetSpeed);
+void turnFanOff();
 
-void turnFanOff() {
-  analogWrite(PIN_FAN, 0);
-  digitalWrite(PIN_FAN, LOW);
+// ⭐ 슬롯 3: 내가 설계한 스마트 하우스 기능 (시리얼 '3' 입력 시 실행)
+void runMySmartSlot3() {
+${convertBlocksToCpp(state.slot3Blocks, '  ')}
 }
 
 void setup() {
@@ -3032,21 +3023,6 @@ void setup() {
   Serial.println("시리얼 모니터에 '3'을 입력하면 내 스마트 기능이 실행됩니다.");
 }
 
-// 예시 1: 절전 타이머 (시리얼 '1')
-void runExample1() {
-${convertBlocksToCpp(PRESET_SLOT_1, '  ')}
-}
-
-// 예시 2: 징글벨 & 조명쇼 (시리얼 '2')
-void runExample2() {
-${convertBlocksToCpp(PRESET_SLOT_2, '  ')}
-}
-
-// ⭐ 슬롯 3: 내가 설계한 스마트 하우스 기능 (시리얼 '3')
-void runMySmartSlot3() {
-${convertBlocksToCpp(state.slot3Blocks, '  ')}
-}
-
 void loop() {
   if (Serial.available() > 0) {
     char cmd = Serial.read();
@@ -3055,12 +3031,6 @@ void loop() {
     if (cmd == '3') {
       Serial.println("[슬롯 3] 내 스마트 기능 실행!");
       runMySmartSlot3();
-    } else if (cmd == '1') {
-      Serial.println("[예시 1] 절전 타이머 실행!");
-      runExample1();
-    } else if (cmd == '2') {
-      Serial.println("[예시 2] 징글벨 & 조명쇼 실행!");
-      runExample2();
     } else if (cmd == 'a') {
       digitalWrite(PIN_LIVING_LED, HIGH);
     } else if (cmd == 'b') {
@@ -3084,6 +3054,22 @@ void loop() {
       noTone(PIN_BUZZER);
     }
   }
+}
+
+// 보드 리셋(찔끔 현상)을 방지하는 6번 선풍기 소프트 스타트 함수
+void turnFanOn(int targetSpeed) {
+  analogWrite(PIN_FAN, 100);
+  delay(40);
+  analogWrite(PIN_FAN, 130);
+  delay(40);
+  analogWrite(PIN_FAN, 165); // 초기 정지 마찰 돌파
+  delay(60);
+  analogWrite(PIN_FAN, targetSpeed); // 검증된 PWM 150 속도 유지
+}
+
+void turnFanOff() {
+  analogWrite(PIN_FAN, 0);
+  digitalWrite(PIN_FAN, LOW);
 }`;
     }
 
@@ -3098,31 +3084,46 @@ void loop() {
       document.getElementById('codeDrawerArrow').textContent = state.codeDrawerOpen ? '▼' : '▶';
     };
 
-    window.copyFullInoCode = function() {
+    window.copyFullInoCode = async function() {
+      updateLiveInoCode();
       const code = generateFullInoCode();
-      const ta = document.createElement('textarea');
-      ta.value = code;
-      ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed';
-      ta.style.left = '-9999px';
-      document.body.appendChild(ta);
-      ta.select();
-      let copied = false;
       try {
-        copied = document.execCommand('copy');
-      } catch (e) {
-        copied = false;
+        if (window.getSelection) {
+          window.getSelection().removeAllRanges();
+        }
+      } catch (e) {}
+
+      let copied = false;
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(code);
+          copied = true;
+        } catch (e) {
+          copied = false;
+        }
       }
-      document.body.removeChild(ta);
+
+      if (!copied) {
+        const ta = document.createElement('textarea');
+        ta.value = code;
+        ta.style.position = 'fixed';
+        ta.style.top = '0';
+        ta.style.left = '-9999px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        try {
+          copied = document.execCommand('copy');
+        } catch (e) {
+          copied = false;
+        }
+        document.body.removeChild(ta);
+      }
 
       if (copied) {
         showToast('전체 아두이노(.ino) 코드가 복사되었습니다! IDE에 Ctrl+A → Ctrl+V로 붙여넣으세요.', '📄');
-      } else if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(code).then(() => {
-          showToast('전체 아두이노(.ino) 코드가 복사되었습니다!', '📄');
-        }).catch(() => {
-          showToast('아래 코드 미리보기 영역을 드래그해 복사해 주세요.', 'ℹ️');
-        });
       } else {
         showToast('아래 코드 미리보기 영역을 드래그해 복사해 주세요.', 'ℹ️');
       }
