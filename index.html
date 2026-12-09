@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- 스마트 크리스마스 하우스 3D 시뮬레이터 -->
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
@@ -41,7 +42,7 @@
       transform: translateY(2px);
     }
     @keyframes activeBlockPulse {
-      0%, 100% { box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.8); }
+      0%, 100% { box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.85); }
       50% { box-shadow: 0 0 0 5px rgba(234, 179, 8, 0.25); }
     }
     .running-block {
@@ -62,7 +63,6 @@
 
   <!-- ==================== 상단 크림슨 헤더 바 ==================== -->
   <header class="crimson-header text-white px-4 sm:px-6 py-2.5 shadow-lg flex flex-wrap items-center justify-between gap-3 shrink-0 z-20 border-b-2 border-[#f5c242]/65">
-    <!-- 좌측 배지 + 과목 부제 + 메인 타이틀 -->
     <div class="space-y-1">
       <div class="flex flex-wrap items-center gap-2">
         <span class="bg-[#f5c242] text-[#1f2937] text-[11px] sm:text-xs font-extrabold px-2.5 py-0.5 rounded-full shadow-sm tracking-tight">
@@ -78,7 +78,6 @@
       </h1>
     </div>
 
-    <!-- 우측 환경 토글 & 전체 아두이노(.ino) 코드 복사 버튼 -->
     <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
       <button id="btnToggleNight" type="button" class="bg-slate-900/55 hover:bg-slate-900/75 text-white text-xs font-bold px-3 py-2 rounded-xl border border-white/20 transition flex items-center gap-1.5 shadow-sm">
         <span id="nightIcon">🌙</span>
@@ -102,7 +101,7 @@
   <!-- ==================== 메인 레이아웃 (좌 3D 뷰포트 / 우 3단계 탭 패널) ==================== -->
   <main class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-y-auto lg:overflow-hidden">
 
-    <!-- 좌측: 3D 레이저 커팅 MDF 스마트 하우스 뷰어 -->
+    <!-- 좌측: 3D 레이저 커팅 MDF 스마트 크리스마스 하우스 뷰어 -->
     <section class="relative w-full lg:w-[57%] xl:w-[58%] h-[390px] sm:h-[470px] lg:h-full bg-[#182232] shrink-0 select-none overflow-hidden border-b lg:border-b-0 lg:border-r border-slate-300">
       <div id="canvasContainer" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
 
@@ -220,26 +219,21 @@
               </div>
             </div>
 
-            <!-- 6번 선풍기 (3D 시뮬레이터 전용 체험 카드) -->
-            <div class="bg-sky-50/60 border border-sky-200 rounded-2xl p-3 shadow-sm space-y-2">
-              <div class="flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0">
-                  <div id="manualIcon6" class="w-11 h-11 rounded-2xl bg-white border border-sky-200 flex items-center justify-center text-2xl transition shrink-0">🌀</div>
-                  <div class="min-w-0">
-                    <div class="flex flex-wrap items-center gap-1.5">
-                      <span class="text-[11px] font-extrabold bg-sky-200 text-sky-950 px-2 py-0.5 rounded-md">Pin 6</span>
-                      <h3 class="text-sm font-extrabold text-slate-900">6번 선풍기 (빨간 프로펠러)</h3>
-                      <span class="text-[10px] font-extrabold bg-sky-600 text-white px-2 py-0.5 rounded-full">3D 시뮬레이터 전용 체험</span>
-                    </div>
-                    <p class="text-[11px] text-sky-900 font-semibold mt-0.5">
-                      ※ 3D 시뮬레이터 전용 체험 (실제 키트 제작인 2·3번 탭에서는 불빛·소리만 제어)
-                    </p>
+            <!-- 6번 선풍기 (PWM 소프트 스타트 적용) -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div id="manualIcon6" class="w-11 h-11 rounded-2xl bg-slate-100 flex items-center justify-center text-2xl transition shrink-0">🌀</div>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[11px] font-extrabold bg-sky-100 text-sky-900 px-2 py-0.5 rounded-md">Pin ~6</span>
+                    <h3 class="text-sm font-extrabold text-slate-900">6번 선풍기 (빨간 프로펠러 · PWM 제어)</h3>
                   </div>
+                  <p class="text-xs text-slate-500 mt-0.5">시리얼 키: <code class="font-bold text-slate-700">'e'</code> 켜기(PWM 150) / <code class="font-bold text-slate-700">'f'</code> 끄기(OFF)</p>
                 </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <button type="button" onclick="manualControl(6, true)" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-sky-600 hover:bg-sky-500 text-white shadow-sm transition">ON 켜기</button>
-                  <button type="button" onclick="manualControl(6, false)" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-200 hover:bg-slate-300 text-slate-700 transition">OFF 끄기</button>
-                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="manualControl(6, true)" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-sky-600 hover:bg-sky-500 text-white shadow-sm transition">ON 켜기</button>
+                <button type="button" onclick="manualControl(6, false)" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-200 hover:bg-slate-300 text-slate-700 transition">OFF 끄기</button>
               </div>
             </div>
 
@@ -286,7 +280,7 @@
               <span>모둠별 협력 설계 (1~5모둠 · 모둠당 4~5명)</span>
             </h2>
             <p class="text-xs text-amber-900 mt-1 leading-relaxed">
-              • 모둠 안에서 <strong>기능 테마가 겹치지 않도록</strong> 아래 현황판을 보고 서로 다른 테마(불빛·소리·시간 제어)를 골라 보세요!<br/>
+              • 모둠 안에서 <strong>기능 테마가 겹치지 않도록</strong> 아래 현황판을 보고 서로 다른 테마(불빛·선풍기·소리·시간 제어)를 골라 보세요!<br/>
               • 키트나 노트북이 안 되는 친구는 옆 모둠원과 함께 고민하고 이름을 나란히 적어도 좋습니다.
             </p>
           </div>
@@ -310,7 +304,7 @@
               </div>
             </div>
 
-            <!-- [우리 모둠 테마 현황판] -->
+            <!-- 우리 모둠 테마 현황판 -->
             <div class="bg-white border border-slate-200 rounded-xl p-2.5 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-1">
                 <span id="groupStatusHeader" class="text-xs font-extrabold text-slate-800">📊 우리 모둠(1모둠) 테마 현황판</span>
@@ -321,7 +315,7 @@
 
             <!-- 3. 기능 테마 선택 -->
             <div>
-              <label class="block text-xs font-extrabold text-slate-700 mb-1">3. 기능 테마 선택 (불빛 4·5번 &amp; 소리 7번 활용)</label>
+              <label class="block text-xs font-extrabold text-slate-700 mb-1">3. 기능 테마 선택 <span class="text-rose-700">(우리 모둠 내 중복 선택 불가 🔒)</span></label>
               <div id="themeChoiceGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5"></div>
               <div id="customThemeBox" class="hidden mt-2">
                 <input id="customThemeInput" type="text" maxlength="22" placeholder="기타 테마명을 직접 입력하세요 (예: 심야 취침 무드등, 산타 환영 벨)" class="w-full px-3 py-2 rounded-xl border border-violet-300 bg-violet-50/50 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-violet-500" />
@@ -332,7 +326,7 @@
             <div>
               <label for="ideaDescInput" class="block text-xs font-extrabold text-slate-700 mb-1">4. 내가 만들 스마트 기능 설명</label>
               <div class="flex flex-col sm:flex-row gap-2">
-                <input id="ideaDescInput" type="text" maxlength="110" placeholder="예: 외출 알림음을 울린 뒤 거실등은 즉시 끄고, 가로등은 2초 뒤 자동 소등해 전기를 아껴요!" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-red-600" />
+                <input id="ideaDescInput" type="text" maxlength="110" placeholder="예: 환기 선풍기와 거실등을 3초간 켠 뒤 알림음과 함께 자동 절전 종료해 전기를 아껴요!" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-red-600" />
                 <button id="btnRegisterBoard" type="button" class="bg-[#991b1b] hover:bg-[#7f1d1d] text-white text-xs font-extrabold px-4 py-2.5 rounded-xl shadow-sm transition shrink-0">
                   📌 보드 등록
                 </button>
@@ -343,7 +337,7 @@
           <!-- 공유 보드 모아보기 필터 -->
           <div class="space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5">
+              <div class="flex flex-wrap items-center gap-1.5">
                 <h3 class="text-xs sm:text-sm font-extrabold text-slate-900">📋 학급 실시간 공유 보드</h3>
                 <span id="boardTotalBadge" class="text-[11px] font-extrabold bg-red-100 text-red-800 px-2 py-0.5 rounded-full">0건</span>
                 <span id="firebaseSyncStatus" class="text-[10px] font-bold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">연결 중...</span>
@@ -356,6 +350,7 @@
               </div>
             </div>
 
+            <div id="syncErrorHelp" class="hidden bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 text-[11px] text-rose-800 font-semibold"></div>
             <div id="quickFilterChips" class="hidden flex flex-wrap items-center gap-1.5 bg-slate-50 p-2 rounded-xl border border-slate-200"></div>
             <div id="sharedBoardList" class="space-y-2.5 min-h-[120px]"></div>
           </div>
@@ -376,7 +371,7 @@
               <span>STEP 3. 나만의 스마트 기능 빌더 (개인 독립 공간)</span>
             </h2>
             <p class="text-[11px] text-slate-200 mt-1 leading-relaxed">
-              🔒 내 PC에만 독립 저장되어 친구 코드와 섞이지 않습니다. <code class="text-amber-300 font-bold">예시 1·2</code>는 참고만 하고 <strong>⭐ 슬롯 3</strong>에 불빛(4·5번)과 소리(7번), 대기 시간을 자유롭게 조립하세요!
+              🔒 내 PC에만 독립 저장되어 친구 코드와 섞이지 않습니다. <code class="text-amber-300 font-bold">예시 1·2</code>는 참고만 하고 <strong>⭐ 슬롯 3</strong>에 불빛(4·5번), 선풍기(6번), 소리(7번), 대기 시간을 자유롭게 조립하세요!
             </p>
           </div>
 
@@ -400,27 +395,31 @@
           <div id="presetNoticeBanner" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
             <span class="text-amber-950 font-semibold">👀 참고용 예시입니다. <strong class="font-extrabold">▶ 3D 실행</strong>으로 확인하거나 슬롯 3으로 복사해 수정하세요.</span>
             <button type="button" onclick="clonePresetToSlot3()" class="bg-white hover:bg-amber-100 text-amber-950 border border-amber-400 font-extrabold px-2.5 py-1.5 rounded-lg transition">
-              ⭐ 슬롯 3으로 복사하기
+              ⭐ 슬롯 3으로 가져와 수정하기
             </button>
           </div>
 
-          <!-- ⭐ 슬롯 3 블록 추가 빌더 (선풍기 제외) -->
+          <!-- ⭐ 슬롯 3 블록 추가 빌더 (4·5·6·7번 전체 지원) -->
           <div id="slot3BuilderBox" class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-3">
-            <div class="flex items-center justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-1">
               <span class="text-xs font-extrabold text-slate-800">장치 및 동작 선택</span>
-              <span class="text-[11px] text-slate-500 font-semibold">4번 거실등 · 5번 가로등 · 7번 부저 · 시간 대기</span>
+              <span class="text-[11px] text-slate-500 font-semibold">4·5번 조명 · 6번 선풍기(PWM) · 7번 부저 · 시간 대기</span>
             </div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5" id="deviceTabButtons">
-              <button type="button" data-device="pin4" class="device-pick-btn py-2 px-2 rounded-xl text-xs font-extrabold border transition">💡 4번 거실등</button>
-              <button type="button" data-device="pin5" class="device-pick-btn py-2 px-2 rounded-xl text-xs font-extrabold border transition">🌲 5번 가로등</button>
-              <button type="button" data-device="pin7" class="device-pick-btn py-2 px-2 rounded-xl text-xs font-extrabold border transition">🔔 7번 부저</button>
-              <button type="button" data-device="delay" class="device-pick-btn py-2 px-2 rounded-xl text-xs font-extrabold border transition">⏱️ 시간 대기</button>
+            <div class="flex flex-wrap gap-1.5" id="deviceTabButtons">
+              <button type="button" data-device="pin4" class="device-pick-btn flex-1 min-w-[92px] py-2 px-2 rounded-xl text-xs font-extrabold border transition whitespace-nowrap">💡 4번 거실등</button>
+              <button type="button" data-device="pin5" class="device-pick-btn flex-1 min-w-[92px] py-2 px-2 rounded-xl text-xs font-extrabold border transition whitespace-nowrap">🌲 5번 가로등</button>
+              <button type="button" data-device="pin6" class="device-pick-btn flex-1 min-w-[92px] py-2 px-2 rounded-xl text-xs font-extrabold border transition whitespace-nowrap">🌀 6번 선풍기</button>
+              <button type="button" data-device="pin7" class="device-pick-btn flex-1 min-w-[92px] py-2 px-2 rounded-xl text-xs font-extrabold border transition whitespace-nowrap">🔔 7번 부저</button>
+              <button type="button" data-device="delay" class="device-pick-btn flex-1 min-w-[92px] py-2 px-2 rounded-xl text-xs font-extrabold border transition whitespace-nowrap">⏱️ 시간 대기</button>
             </div>
 
-            <!-- 옵션 패널 A: 4번 거실등 / 5번 가로등 -->
+            <!-- 옵션 패널 A: 4번 거실등 / 5번 가로등 / 6번 선풍기 -->
             <div id="optPanelLed" class="bg-white border border-slate-200 rounded-xl p-3 space-y-2.5">
-              <div class="text-xs font-bold text-slate-700" id="ledOptionTitle">💡 4번 거실등 상태 선택</div>
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                <div class="text-xs font-bold text-slate-700" id="ledOptionTitle">💡 4번 거실등 상태 선택</div>
+                <span id="fanPwmHintBadge" class="hidden text-[10px] font-extrabold bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full">⚡ PWM 150 소프트 스타트 자동 적용</span>
+              </div>
               <div class="grid grid-cols-2 gap-2">
                 <button type="button" id="btnLedHigh" onclick="selectLedState('HIGH')" class="py-2.5 px-3 rounded-xl text-xs font-extrabold border-2 border-amber-400 bg-amber-50 text-amber-950 transition">
                   ☀️ 켜기 (HIGH)
@@ -508,7 +507,7 @@
             <div class="px-3.5 py-2.5 bg-slate-900 flex items-center justify-between gap-2">
               <button type="button" onclick="toggleLiveCodeDrawer()" class="text-xs font-extrabold text-amber-300 flex items-center gap-1.5 hover:text-amber-200">
                 <span id="codeDrawerArrow">▼</span>
-                <span>아두이노(.ino) 코드 미리보기 (핀 4·5·7 전용 / 시리얼 '3' 입력)</span>
+                <span>아두이노(.ino) 코드 미리보기 (핀 4·5·6·7 제어 / 시리얼 '3' 입력)</span>
               </button>
               <button type="button" onclick="copyFullInoCode()" class="bg-[#f5c242] hover:bg-[#fbd060] text-slate-950 text-[11px] font-black px-2.5 py-1 rounded-lg transition">
                 📄 코드 복사
@@ -542,11 +541,20 @@
     </div>
   </div>
 
-  <!-- ==================== 메인 스크립트 (Three.js + WebAudio + Firestore + Builder) ==================== -->
+  <!-- ==================== 메인 스크립트 ==================== -->
   <script type="module">
     // =========================================================================
     // 1. 공통 상수 & 전역 상태
     // =========================================================================
+    const SMART_XMAS_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyByREP46yXaLcYS13a_LF3p6UdQXpGz9dA",
+      authDomain: "smart-xmas.firebaseapp.com",
+      projectId: "smart-xmas",
+      storageBucket: "smart-xmas.firebasestorage.app",
+      messagingSenderId: "482747311992",
+      appId: "1:482747311992:web:3e4fb6f6ee0fc07a468a8d"
+    };
+
     const GROUPS = ['1모둠', '2모둠', '3모둠', '4모둠', '5모둠'];
 
     const GROUP_META = {
@@ -578,43 +586,46 @@
     };
 
     const THEMES = [
-      { id: 'energy', label: '💡 에너지 절약 소등', desc: '버튼 1번으로 불빛 한꺼번에 절전 끄기', badge: 'bg-amber-100 text-amber-900 border-amber-300' },
-      { id: 'timer',  label: '⏱️ 조명 자동 타이머', desc: '일정 시간 뒤 거실등·가로등 자동 소등', badge: 'bg-sky-100 text-sky-900 border-sky-300' },
+      { id: 'energy', label: '💡 에너지 절약 소등', desc: '명령 1번으로 조명·선풍기 한꺼번에 절전 끄기', badge: 'bg-amber-100 text-amber-900 border-amber-300' },
+      { id: 'timer',  label: '⏱️ 자동 절전 타이머', desc: '일정 시간 뒤 조명·선풍기 자동 꺼짐', badge: 'bg-sky-100 text-sky-900 border-sky-300' },
+      { id: 'fan',    label: '🌀 스마트 환기·선풍기', desc: '6번 선풍기 자동 환기 가동 및 절전 정지', badge: 'bg-cyan-100 text-cyan-900 border-cyan-300' },
       { id: 'carol',  label: '🎵 크리스마스 캐럴', desc: '7번 부저 진동수(Hz)로 캐럴 연주', badge: 'bg-rose-100 text-rose-900 border-rose-300' },
-      { id: 'party',  label: '🌟 불빛·캐럴 파티', desc: '거실등·가로등 깜빡임과 캐럴 동시 연출', badge: 'bg-emerald-100 text-emerald-900 border-emerald-300' },
-      { id: 'safety', label: '🚨 안전·알림 신호', desc: '귀가 환영음 또는 외출·위험 알림 연출', badge: 'bg-orange-100 text-orange-900 border-orange-300' },
-      { id: 'other',  label: '✨ 기타', desc: '우리 모둠만의 새로운 불빛·소리 아이디어', badge: 'bg-violet-100 text-violet-900 border-violet-300' }
+      { id: 'party',  label: '🌟 불빛·바람·캐럴 파티', desc: '조명·선풍기·캐럴 동시 크리스마스 연출', badge: 'bg-emerald-100 text-emerald-900 border-emerald-300' },
+      { id: 'safety', label: '🚨 안전·알림 신호', desc: '귀가 환영음 또는 외출·환기 알림 연출', badge: 'bg-orange-100 text-orange-900 border-orange-300' },
+      { id: 'other',  label: '✨ 기타 (자유 테마 입력)', desc: '우리 모둠만의 새로운 스마트홈 아이디어', badge: 'bg-violet-100 text-violet-900 border-violet-300' }
     ];
 
     const PIANO_NOTES = [
       { name: '낮은솔', code: 'G3', freq: 196, low: true },
       { name: '낮은라', code: 'A3', freq: 220, low: true },
       { name: '낮은시', code: 'B3', freq: 247, low: true },
-      { name: '도', code: 'C4', freq: 262, low: false },
-      { name: '레', code: 'D4', freq: 294, low: false },
-      { name: '미', code: 'E4', freq: 330, low: false },
-      { name: '파', code: 'F4', freq: 349, low: false },
-      { name: '솔', code: 'G4', freq: 392, low: false },
-      { name: '라', code: 'A4', freq: 440, low: false },
-      { name: '시', code: 'B4', freq: 494, low: false },
+      { name: '도',     code: 'C4', freq: 262, low: false },
+      { name: '레',     code: 'D4', freq: 294, low: false },
+      { name: '미',     code: 'E4', freq: 330, low: false },
+      { name: '파',     code: 'F4', freq: 349, low: false },
+      { name: '솔',     code: 'G4', freq: 392, low: false },
+      { name: '라',     code: 'A4', freq: 440, low: false },
+      { name: '시',     code: 'B4', freq: 494, low: false },
       { name: '높은도', code: 'C5', freq: 523, low: false },
       { name: '높은레', code: 'D5', freq: 587, low: false }
     ];
 
-    // 예시 1: 절전 타이머 (4번·5번·7번·delay 전용, 6번 선풍기 제외)
+    // 예시 1: 절전 타이머 (4·5번 조명 + 6번 선풍기 PWM 가동 후 자동 절전 종료)
     const PRESET_SLOT_1 = [
       { id: 'p1_1', type: 'led', pin: 4, state: 'HIGH' },
       { id: 'p1_2', type: 'led', pin: 5, state: 'HIGH' },
-      { id: 'p1_3', type: 'tone', freq: 523, noteLabel: '높은도 (C5 · 523Hz)', duration: 250, gap: true },
-      { id: 'p1_4', type: 'delay', ms: 2000 },
-      { id: 'p1_5', type: 'led', pin: 4, state: 'LOW' },
-      { id: 'p1_6', type: 'delay', ms: 1000 },
-      { id: 'p1_7', type: 'led', pin: 5, state: 'LOW' },
-      { id: 'p1_8', type: 'tone', freq: 262, noteLabel: '도 (C4 · 262Hz)', duration: 250, gap: true }
+      { id: 'p1_3', type: 'fan', pin: 6, state: 'HIGH' },
+      { id: 'p1_4', type: 'tone', freq: 523, noteLabel: '높은도 (C5 · 523Hz)', duration: 250, gap: true },
+      { id: 'p1_5', type: 'delay', ms: 3000 },
+      { id: 'p1_6', type: 'fan', pin: 6, state: 'LOW' },
+      { id: 'p1_7', type: 'led', pin: 4, state: 'LOW' },
+      { id: 'p1_8', type: 'led', pin: 5, state: 'LOW' },
+      { id: 'p1_9', type: 'tone', freq: 262, noteLabel: '도 (C4 · 262Hz)', duration: 250, gap: true }
     ];
 
-    // 예시 2: 징글벨 & 조명쇼 (4번·5번·7번·delay 전용, 6번 선풍기 제외)
+    // 예시 2: 징글벨 & 조명·선풍기 쇼
     const PRESET_SLOT_2 = [
+      { id: 'p2_0', type: 'fan', pin: 6, state: 'HIGH' },
       { id: 'p2_1', type: 'led', pin: 4, state: 'HIGH' },
       { id: 'p2_2', type: 'led', pin: 5, state: 'LOW' },
       { id: 'p2_3', type: 'tone', freq: 330, noteLabel: '미 (E4 · 330Hz)', duration: 250, gap: true },
@@ -633,42 +644,56 @@
       { id: 'p2_16', type: 'tone', freq: 262, noteLabel: '도 (C4 · 262Hz)', duration: 250, gap: true },
       { id: 'p2_17', type: 'tone', freq: 294, noteLabel: '레 (D4 · 294Hz)', duration: 250, gap: true },
       { id: 'p2_18', type: 'tone', freq: 330, noteLabel: '미 (E4 · 330Hz)', duration: 800, gap: true },
-      { id: 'p2_19', type: 'led', pin: 4, state: 'LOW' },
-      { id: 'p2_20', type: 'led', pin: 5, state: 'LOW' }
+      { id: 'p2_19', type: 'fan', pin: 6, state: 'LOW' },
+      { id: 'p2_20', type: 'led', pin: 4, state: 'LOW' },
+      { id: 'p2_21', type: 'led', pin: 5, state: 'LOW' }
     ];
 
     const state = {
+      activeTab: 'tab1',
       pin4: false,
       pin5: false,
       pin6: false,
       pin7Freq: 0,
-      isNightMode: false,
-      isSnowOn: true,
-      isSoundOn: true,
-      activeTab: 'tab1',
 
+      nightMode: false,
+      snowOn: true,
+      soundOn: true,
+
+      // Tab 2 공유 보드 상태
       selectedGroup: '1모둠',
       selectedThemeId: 'energy',
-      boardView: 'all',
-      filterGroup: 'ALL',
-      filterTheme: 'ALL',
+      boardViewMode: 'all', // 'all' | 'group' | 'theme'
+      boardQuickFilter: 'ALL',
       boardItems: [],
+      useFirestore: false,
+      firestoreAddFn: null,
+      firestoreDeleteFn: null,
 
+      // Tab 3 기능 설정 빌더 상태
       activeSlot: 'slot3',
-      slot3Blocks: [],
       builderDevice: 'pin4',
       builderLedState: 'HIGH',
-      builderBuzzerMode: 'note',
-      builderSelectedNote: PIANO_NOTES[3],
-      builderNoteDuration: 500,
+      builderBuzzerMode: 'note', // 'note' | 'notone'
+      builderSelectedNote: PIANO_NOTES[3], // 도 (C4 · 262Hz)
+      builderNoteDuration: 250,
+      slot3Blocks: [
+        { id: 'init_1', type: 'led', pin: 4, state: 'HIGH' },
+        { id: 'init_2', type: 'fan', pin: 6, state: 'HIGH' },
+        { id: 'init_3', type: 'tone', freq: 523, noteLabel: '높은도 (C5 · 523Hz)', duration: 250, gap: true },
+        { id: 'init_4', type: 'delay', ms: 2000 },
+        { id: 'init_5', type: 'fan', pin: 6, state: 'LOW' },
+        { id: 'init_6', type: 'led', pin: 4, state: 'LOW' }
+      ],
+
       isSimRunning: false,
-      simRunToken: 0,
       runningIndex: -1,
+      simRunToken: 0,
       codeDrawerOpen: true
     };
 
     // =========================================================================
-    // 2. 유틸리티 (XSS 방지, 토스트, 커스텀 확인 모달)
+    // 2. 유틸리티 (이스케이프 · 토스트 · 커스텀 확인 모달)
     // =========================================================================
     function escapeHtml(str) {
       return String(str ?? '')
@@ -681,39 +706,40 @@
 
     let toastTimer = null;
     function showToast(message, emoji = '✅') {
-      const container = document.getElementById('toastContainer');
+      const box = document.getElementById('toastContainer');
       document.getElementById('toastEmoji').textContent = emoji;
       document.getElementById('toastText').textContent = message;
-      container.classList.remove('opacity-0', 'translate-y-3');
-      container.classList.add('opacity-100', 'translate-y-0');
+      box.classList.remove('opacity-0', 'translate-y-3');
+      box.classList.add('opacity-100', 'translate-y-0');
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
-        container.classList.remove('opacity-100', 'translate-y-0');
-        container.classList.add('opacity-0', 'translate-y-3');
+        box.classList.remove('opacity-100', 'translate-y-0');
+        box.classList.add('opacity-0', 'translate-y-3');
       }, 2800);
     }
 
-    let pendingModalAction = null;
+    let confirmActionCallback = null;
     function showConfirmModal(title, message, onConfirm) {
       document.getElementById('confirmTitle').textContent = title;
       document.getElementById('confirmMessage').textContent = message;
-      pendingModalAction = onConfirm;
+      confirmActionCallback = onConfirm;
       document.getElementById('customConfirmModal').classList.remove('hidden');
     }
 
     document.getElementById('btnModalCancel').addEventListener('click', () => {
-      pendingModalAction = null;
+      confirmActionCallback = null;
       document.getElementById('customConfirmModal').classList.add('hidden');
     });
+
     document.getElementById('btnModalConfirm').addEventListener('click', () => {
-      const fn = pendingModalAction;
-      pendingModalAction = null;
+      const cb = confirmActionCallback;
+      confirmActionCallback = null;
       document.getElementById('customConfirmModal').classList.add('hidden');
-      if (typeof fn === 'function') fn();
+      if (typeof cb === 'function') cb();
     });
 
     // =========================================================================
-    // 3. Web Audio API (7번 피에조 부저 시뮬레이션)
+    // 3. Web Audio API (7번 피에조 부저 실제 사운드 & 피아노 미리듣기)
     // =========================================================================
     let audioCtx = null;
     let activeOsc = null;
@@ -722,7 +748,9 @@
     function initAudio() {
       if (!audioCtx) {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) audioCtx = new AudioContextClass();
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
       }
       if (audioCtx && audioCtx.state === 'suspended') {
         audioCtx.resume().catch(() => {});
@@ -730,23 +758,24 @@
     }
 
     function playPin7Tone(freq) {
-      state.pin7Freq = freq;
+      state.pin7Freq = Number(freq) || 0;
       syncHardwareUI();
 
-      if (!state.isSoundOn) {
-        stopAudioOscillatorOnly();
+      if (!state.soundOn || state.pin7Freq <= 0) {
+        stopRawOscillator();
         return;
       }
+
       initAudio();
       if (!audioCtx) return;
 
-      stopAudioOscillatorOnly();
+      stopRawOscillator();
       try {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = 'square';
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        gain.gain.setValueAtTime(0.055, audioCtx.currentTime);
+        osc.frequency.setValueAtTime(state.pin7Freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start();
@@ -755,30 +784,28 @@
       } catch (e) {}
     }
 
-    function stopAudioOscillatorOnly() {
+    function stopRawOscillator() {
       if (activeOsc) {
         try {
-          activeOsc.stop();
-          activeOsc.disconnect();
+          if (activeGain && audioCtx) {
+            activeGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.015);
+          }
+          activeOsc.stop(audioCtx ? audioCtx.currentTime + 0.02 : 0);
         } catch (e) {}
+        try { activeOsc.disconnect(); } catch (e) {}
         activeOsc = null;
-      }
-      if (activeGain) {
-        try {
-          activeGain.disconnect();
-        } catch (e) {}
         activeGain = null;
       }
     }
 
     function stopPin7Tone() {
       state.pin7Freq = 0;
-      stopAudioOscillatorOnly();
+      stopRawOscillator();
       syncHardwareUI();
     }
 
     function previewPianoBeep(freq) {
-      if (!state.isSoundOn) return;
+      if (!state.soundOn) return;
       initAudio();
       if (!audioCtx) return;
       try {
@@ -786,7 +813,7 @@
         const gain = audioCtx.createGain();
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        gain.gain.setValueAtTime(0.09, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.11, audioCtx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.22);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
@@ -796,42 +823,44 @@
     }
 
     // =========================================================================
-    // 4. Three.js 3D 레이저 커팅 MDF 크리스마스 하우스 구현
+    // 4. Three.js 3D 스마트 크리스마스 하우스 (실제 MDF 레이저 커팅 키트 + 크리스마스 소품)
     // =========================================================================
     let scene, camera, renderer;
-    let ambientLight, hemiLight, dirLight;
-    let houseInteriorLight, housePorchLight, houseBulbMat, windowGlowMats = [];
-    let towerLight, towerSlotMats = [], towerStarMat = null;
+    let ambientLight, mainDirLight, fillDirLight;
+    let houseInteriorLight, housePorchLight, towerPointLight;
+    let houseGlowMats = [];
+    let towerSlotMats = [];
+    let towerStarMat = null;
     let fanBladeGroup = null;
-    let buzzerWaveMesh = null;
-    let eaveLightMeshes = [];
-    let snowPoints = null, starPoints = null;
-    let interactiveGroups = [];
-    let clock = null;
+    let fanSpinVelocity = 0;
+    let buzzerWaveRing = null;
+    let snowPoints = null;
+    let fairyBulbMats = [];
+    const clickableMeshes = [];
 
-    // 구면 좌표계 기반 카메라 컨트롤 (실물 사진과 유사한 얼짱 각도)
-    const DEFAULT_CAM = { theta: 0.42, phi: 0.94, radius: 13.6, targetX: 0.25, targetY: 1.55, targetZ: 0.2 };
-    const camOrbit = { ...DEFAULT_CAM };
+    // 카메라 구면 좌표 컨트롤
+    const DEFAULT_CAM = { theta: 0.42, phi: 1.02, radius: 16.5, target: new THREE.Vector3(0.4, 1.5, 0.1) };
+    const camOrbit = {
+      theta: DEFAULT_CAM.theta,
+      phi: DEFAULT_CAM.phi,
+      radius: DEFAULT_CAM.radius,
+      target: DEFAULT_CAM.target.clone()
+    };
 
     function createMdfTexture() {
       const canvas = document.createElement('canvas');
       canvas.width = 256;
       canvas.height = 256;
       const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#c9ae88';
+      ctx.fillStyle = '#cdb28c';
       ctx.fillRect(0, 0, 256, 256);
 
-      for (let i = 0; i < 4200; i++) {
+      for (let i = 0; i < 1600; i++) {
         const x = Math.random() * 256;
         const y = Math.random() * 256;
-        const w = 1 + Math.random() * 4;
-        const h = 1 + Math.random() * 1.4;
-        const shade = Math.random();
-        ctx.fillStyle = shade > 0.55
-          ? 'rgba(135, 98, 56, 0.14)'
-          : shade > 0.2
-            ? 'rgba(232, 212, 180, 0.14)'
-            : 'rgba(92, 62, 34, 0.16)';
+        const w = 3 + Math.random() * 14;
+        const h = 1 + Math.random() * 1.5;
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(165, 132, 92, 0.16)' : 'rgba(232, 210, 176, 0.15)';
         ctx.fillRect(x, y, w, h);
       }
       const tex = new THREE.CanvasTexture(canvas);
@@ -841,1064 +870,956 @@
       return tex;
     }
 
-    function makeRoundedRectShape(x, y, w, h, r) {
-      const s = new THREE.Shape();
-      s.moveTo(x + r, y);
-      s.lineTo(x + w - r, y);
-      s.quadraticCurveTo(x + w, y, x + w, y + r);
-      s.lineTo(x + w, y + h - r);
-      s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-      s.lineTo(x + r, y + h);
-      s.quadraticCurveTo(x, y + h, x, y + h - r);
-      s.lineTo(x, y + r);
-      s.quadraticCurveTo(x, y, x + r, y);
-      return s;
-    }
-
-    function addRectHole(shape, x, y, w, h) {
-      const hole = new THREE.Path();
-      hole.moveTo(x, y);
-      hole.lineTo(x + w, y);
-      hole.lineTo(x + w, y + h);
-      hole.lineTo(x, y + h);
-      hole.closePath();
-      shape.holes.push(hole);
-    }
-
-    function addArchHole(shape, cx, y, w, rectH, archR) {
-      const hole = new THREE.Path();
-      const hw = w / 2;
-      hole.moveTo(cx - hw, y);
-      hole.lineTo(cx + hw, y);
-      hole.lineTo(cx + hw, y + rectH);
-      hole.absarc(cx, y + rectH, archR, 0, Math.PI, false);
-      hole.lineTo(cx - hw, y);
-      shape.holes.push(hole);
-    }
-
-    function createMdfFence(mdfMat, edgeMat) {
-      const group = new THREE.Group();
-      const matArr = [mdfMat, edgeMat];
-      const railGeo = new THREE.BoxGeometry(1.05, 0.14, 0.08);
-      const r1 = new THREE.Mesh(railGeo, mdfMat);
-      r1.position.set(0, 0.24, 0);
-      const r2 = new THREE.Mesh(railGeo, mdfMat);
-      r2.position.set(0, 0.48, 0);
-      group.add(r1, r2);
-
-      [-0.32, 0, 0.32].forEach(px => {
-        const postShape = makeRoundedRectShape(-0.07, 0, 0.14, 0.66, 0.04);
-        const postGeo = new THREE.ExtrudeGeometry(postShape, { depth: 0.09, bevelEnabled: false });
-        postGeo.translate(0, 0, -0.045);
-        const post = new THREE.Mesh(postGeo, matArr);
-        post.position.set(px, 0, 0);
-        post.castShadow = true;
-        post.receiveShadow = true;
-        group.add(post);
+    function registerClickable(object3D, pinNumber) {
+      object3D.traverse(child => {
+        if (child.isMesh) {
+          child.userData.pin = pinNumber;
+          clickableMeshes.push(child);
+        }
       });
-      return group;
-    }
-
-    function createChristmasStarMesh(mat) {
-      const starShape = new THREE.Shape();
-      const spikes = 5;
-      const outerR = 0.34;
-      const innerR = 0.15;
-      for (let i = 0; i < spikes * 2; i++) {
-        const r = i % 2 === 0 ? outerR : innerR;
-        const a = (i * Math.PI) / spikes + Math.PI / 2;
-        const x = Math.cos(a) * r;
-        const y = Math.sin(a) * r;
-        if (i === 0) starShape.moveTo(x, y);
-        else starShape.lineTo(x, y);
-      }
-      starShape.closePath();
-      const geo = new THREE.ExtrudeGeometry(starShape, {
-        depth: 0.12,
-        bevelEnabled: true,
-        bevelThickness: 0.025,
-        bevelSize: 0.02,
-        bevelSegments: 2
-      });
-      geo.center();
-      return new THREE.Mesh(geo, mat);
     }
 
     function updateCameraPosition() {
       if (!camera) return;
       const sinPhi = Math.sin(camOrbit.phi);
-      camera.position.set(
-        camOrbit.targetX + camOrbit.radius * sinPhi * Math.sin(camOrbit.theta),
-        camOrbit.targetY + camOrbit.radius * Math.cos(camOrbit.phi),
-        camOrbit.targetZ + camOrbit.radius * sinPhi * Math.cos(camOrbit.theta)
-      );
-      camera.lookAt(camOrbit.targetX, camOrbit.targetY, camOrbit.targetZ);
+      camera.position.x = camOrbit.target.x + camOrbit.radius * sinPhi * Math.sin(camOrbit.theta);
+      camera.position.y = camOrbit.target.y + camOrbit.radius * Math.cos(camOrbit.phi);
+      camera.position.z = camOrbit.target.z + camOrbit.radius * sinPhi * Math.cos(camOrbit.theta);
+      camera.lookAt(camOrbit.target);
     }
 
     function initThreeJS() {
       const container = document.getElementById('canvasContainer');
-      if (!container || typeof THREE === 'undefined') return;
+      const w = Math.max(container.clientWidth, 300);
+      const h = Math.max(container.clientHeight, 300);
 
-      clock = new THREE.Clock();
       scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x1e2c40);
-      scene.fog = new THREE.Fog(0x1e2c40, 22, 52);
+      scene.background = new THREE.Color(0x243247);
+      scene.fog = new THREE.FogExp2(0x243247, 0.014);
 
-      const width = container.clientWidth || 640;
-      const height = container.clientHeight || 420;
-      camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
+      camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 120);
       updateCameraPosition();
 
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(w, h);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(width, height);
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       container.innerHTML = '';
       container.appendChild(renderer.domElement);
 
-      // 기본 조명
-      ambientLight = new THREE.AmbientLight(0xdce8f8, 0.72);
+      // 조명 세팅
+      ambientLight = new THREE.AmbientLight(0xdbeafe, 0.78);
       scene.add(ambientLight);
 
-      hemiLight = new THREE.HemisphereLight(0xeef6ff, 0x2d3c52, 0.52);
-      scene.add(hemiLight);
+      mainDirLight = new THREE.DirectionalLight(0xfff7ed, 0.92);
+      mainDirLight.position.set(9, 15, 11);
+      mainDirLight.castShadow = true;
+      mainDirLight.shadow.mapSize.width = 1024;
+      mainDirLight.shadow.mapSize.height = 1024;
+      scene.add(mainDirLight);
 
-      dirLight = new THREE.DirectionalLight(0xfff5e4, 0.85);
-      dirLight.position.set(7, 13, 9);
-      dirLight.castShadow = true;
-      dirLight.shadow.mapSize.width = 1024;
-      dirLight.shadow.mapSize.height = 1024;
-      dirLight.shadow.camera.near = 1;
-      dirLight.shadow.camera.far = 35;
-      dirLight.shadow.camera.left = -9;
-      dirLight.shadow.camera.right = 9;
-      dirLight.shadow.camera.top = 9;
-      dirLight.shadow.camera.bottom = -9;
-      scene.add(dirLight);
+      fillDirLight = new THREE.DirectionalLight(0x93c5fd, 0.32);
+      fillDirLight.position.set(-10, 8, -8);
+      scene.add(fillDirLight);
 
-      // 바닥 배경 평면
-      const groundMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(80, 80),
-        new THREE.MeshStandardMaterial({ color: 0x384961, roughness: 0.92, metalness: 0.04 })
-      );
-      groundMesh.rotation.x = -Math.PI / 2;
-      groundMesh.position.y = -0.02;
-      groundMesh.receiveShadow = true;
-      scene.add(groundMesh);
+      // 바닥 테이블 원판 (겨울 밤 투톤 배경)
+      const groundGeo = new THREE.PlaneGeometry(90, 90);
+      const groundMat = new THREE.MeshStandardMaterial({ color: 0x2c3b52, roughness: 0.95 });
+      const ground = new THREE.Mesh(groundGeo, groundMat);
+      ground.rotation.x = -Math.PI / 2;
+      ground.position.y = -0.32;
+      ground.receiveShadow = true;
+      scene.add(ground);
 
-      // MDF 표면 재질 + 레이저 절단 그을린 갈색 테두리 재질
-      const mdfTexture = createMdfTexture();
-      const mdfSurfaceMat = new THREE.MeshStandardMaterial({
-        map: mdfTexture,
-        color: 0xd4ba95,
-        roughness: 0.85,
-        metalness: 0.03
-      });
-      const mdfBurntMat = new THREE.MeshStandardMaterial({
-        color: 0x2e1d12,
-        roughness: 0.92,
-        metalness: 0.05
-      });
-      const mdfMats = [mdfSurfaceMat, mdfBurntMat];
+      // MDF 재질 (표면 원목 + 레이저 커팅 그을린 단면 · 양면 그림자 차단 적용)
+      const mdfTex = createMdfTexture();
+      const mdfFaceMat = new THREE.MeshStandardMaterial({ map: mdfTex, color: 0xd5bc97, roughness: 0.82, shadowSide: THREE.DoubleSide });
+      const mdfRoofFaceMat = new THREE.MeshStandardMaterial({ map: mdfTex, color: 0xc89f8c, roughness: 0.8, shadowSide: THREE.DoubleSide });
+      const mdfBurnMat = new THREE.MeshStandardMaterial({ color: 0x362115, roughness: 0.92, shadowSide: THREE.DoubleSide });
+      const mdfMaterials = [mdfFaceMat, mdfBurnMat];
+      const mdfRoofMaterials = [mdfRoofFaceMat, mdfBurnMat];
+      const mdfBoxZMaterials = [mdfBurnMat, mdfBurnMat, mdfBurnMat, mdfBurnMat, mdfFaceMat, mdfFaceMat];
+      const mdfBoxXMaterials = [mdfFaceMat, mdfFaceMat, mdfBurnMat, mdfBurnMat, mdfBurnMat, mdfBurnMat];
 
-      // =====================================================================
-      // A. 실제 키트 형태 MDF 일체형 바닥판 (좌측 구름 물결 마당 + 우측 사각 데크)
-      // =====================================================================
+      // -----------------------------------------------------------------------
+      // A. 일체형 MDF 바닥판 (왼쪽 구름형 라운드 마당 + 오른쪽 직사각형 보드 데크)
+      // -----------------------------------------------------------------------
       const baseShape = new THREE.Shape();
-      baseShape.moveTo(-4.1, 2.3);
-      baseShape.lineTo(4.7, 2.3);
-      baseShape.quadraticCurveTo(5.15, 2.3, 5.15, 1.85);
-      baseShape.lineTo(5.15, -1.55);
-      baseShape.quadraticCurveTo(5.15, -2.0, 4.7, -2.0);
-      baseShape.lineTo(0.85, -2.0);
-      // 좌측 앞마당 구름 물결 테두리 (자가교차 없는 부드러운 7칸 물결 로브)
-      baseShape.quadraticCurveTo(0.82, -2.62, 0.30, -2.75);
-      baseShape.quadraticCurveTo(-0.02, -3.42, -0.55, -3.25);
-      baseShape.quadraticCurveTo(-1.10, -3.85, -1.65, -3.45);
-      baseShape.quadraticCurveTo(-2.25, -3.82, -2.75, -3.25);
-      baseShape.quadraticCurveTo(-3.45, -3.32, -3.65, -2.60);
-      baseShape.quadraticCurveTo(-4.35, -2.35, -4.18, -1.65);
-      baseShape.quadraticCurveTo(-4.65, -1.15, -4.25, -0.60);
-      baseShape.lineTo(-4.25, 1.85);
-      baseShape.quadraticCurveTo(-4.25, 2.3, -4.1, 2.3);
+      baseShape.moveTo(-5.3, -2.5);
+      baseShape.quadraticCurveTo(-5.9, -1.2, -5.4, 0.1);
+      baseShape.quadraticCurveTo(-5.95, 1.3, -5.0, 2.2);
+      baseShape.quadraticCurveTo(-4.8, 3.3, -3.7, 3.45);
+      baseShape.quadraticCurveTo(-2.8, 4.1, -1.7, 3.65);
+      baseShape.quadraticCurveTo(-0.7, 4.05, 0.1, 3.3);
+      baseShape.quadraticCurveTo(0.85, 2.85, 0.85, 2.0);
+      // 오른쪽 사각 라운드 데크 연결
+      baseShape.lineTo(5.3, 2.0);
+      baseShape.quadraticCurveTo(5.75, 2.0, 5.75, 1.55);
+      baseShape.lineTo(5.75, -2.1);
+      baseShape.quadraticCurveTo(5.75, -2.55, 5.3, -2.55);
+      baseShape.lineTo(-5.3, -2.5);
 
-      const baseGeo = new THREE.ExtrudeGeometry(baseShape, {
-        depth: 0.22,
-        bevelEnabled: true,
-        bevelThickness: 0.02,
-        bevelSize: 0.02,
-        bevelSegments: 2
-      });
-      baseGeo.rotateX(-Math.PI / 2);
-      const baseMesh = new THREE.Mesh(baseGeo, mdfMats);
+      const baseGeo = new THREE.ExtrudeGeometry(baseShape, { depth: 0.22, bevelEnabled: false, curveSegments: 18 });
+      baseGeo.rotateX(Math.PI / 2);
+      const baseMesh = new THREE.Mesh(baseGeo, mdfMaterials);
       baseMesh.position.y = 0;
       baseMesh.receiveShadow = true;
       baseMesh.castShadow = true;
       scene.add(baseMesh);
 
-      // 바닥판 레이저 커팅 결합 홈 디테일
-      const slotHoleMat = new THREE.MeshBasicMaterial({ color: 0x26170e });
-      [
-        [-3.4, 2.4, 0.42, 0.11, 0.6],
-        [-2.2, 2.85, 0.42, 0.11, 0.05],
-        [-0.95, 2.65, 0.42, 0.11, -0.45],
-        [0.05, 2.15, 0.42, 0.11, -0.2],
-        [1.9, 1.62, 0.46, 0.11, 0],
-        [3.75, 1.62, 0.46, 0.11, 0]
-      ].forEach(([sx, sz, sw, sd, rot]) => {
-        const sMesh = new THREE.Mesh(new THREE.BoxGeometry(sw, 0.025, sd), slotHoleMat);
-        sMesh.position.set(sx, 0.23, sz);
-        sMesh.rotation.y = rot;
-        scene.add(sMesh);
-      });
+      const slotMat = new THREE.MeshStandardMaterial({ color: 0x3b2416, roughness: 0.95 });
 
-      // =====================================================================
-      // B. 4번 거실등 — MDF 이층 박공집 + 미니 리스 + 처마 크리스마스 알전구
-      // =====================================================================
+      // -----------------------------------------------------------------------
+      // B. MDF 박공집 (왼쪽 배치 · Pin 4 거실등)
+      // -----------------------------------------------------------------------
       const houseGroup = new THREE.Group();
-      houseGroup.position.set(-1.95, 0.22, -0.25);
-      houseGroup.userData = { pin: 4 };
+      houseGroup.position.set(-2.55, 0, -0.25);
       scene.add(houseGroup);
-      interactiveGroups.push(houseGroup);
 
-      const wallT = 0.14;
-      const houseW = 3.2;
+      const wallThick = 0.16;
+      const houseW = 3.5;
       const houseD = 2.9;
-      const eaveH = 1.95;
-      const peakH = 3.55;
+      const wallH = 2.25;
+      const peakH = 3.85;
 
-      // 정면 박공벽
+      // 정면 박공벽 (원형 십자창 + 현관문 구멍 + 좌우 아치형 창구멍)
       const frontShape = new THREE.Shape();
       frontShape.moveTo(-houseW / 2, 0);
       frontShape.lineTo(houseW / 2, 0);
-      frontShape.lineTo(houseW / 2, eaveH);
+      frontShape.lineTo(houseW / 2, wallH);
       frontShape.lineTo(0, peakH);
-      frontShape.lineTo(-houseW / 2, eaveH);
+      frontShape.lineTo(-houseW / 2, wallH);
       frontShape.closePath();
 
-      const roundHole = new THREE.Path();
-      roundHole.absarc(0, 2.38, 0.36, 0, Math.PI * 2, false);
-      frontShape.holes.push(roundHole);
-      addRectHole(frontShape, -0.42, 0.02, 0.84, 1.15);
-      addArchHole(frontShape, -1.06, 0.38, 0.56, 0.44, 0.28);
-      addArchHole(frontShape, 1.06, 0.38, 0.56, 0.44, 0.28);
+      // 현관 개구부 홀
+      const doorHole = new THREE.Path();
+      doorHole.moveTo(-0.42, 0.01);
+      doorHole.lineTo(0.42, 0.01);
+      doorHole.lineTo(0.42, 1.38);
+      doorHole.lineTo(-0.42, 1.38);
+      doorHole.closePath();
+      frontShape.holes.push(doorHole);
 
-      const frontGeo = new THREE.ExtrudeGeometry(frontShape, { depth: wallT, bevelEnabled: false });
-      const frontWall = new THREE.Mesh(frontGeo, mdfMats);
-      frontWall.position.set(0, 0, houseD / 2 - wallT);
+      // 상단 원형 창문 홀
+      const roundWinHole = new THREE.Path();
+      roundWinHole.absarc(0, 2.55, 0.38, 0, Math.PI * 2, false);
+      frontShape.holes.push(roundWinHole);
+
+      // 좌·우 아치형 창문 홀
+      [-1.08, 1.08].forEach(wx => {
+        const archHole = new THREE.Path();
+        archHole.moveTo(wx - 0.32, 0.42);
+        archHole.lineTo(wx + 0.32, 0.42);
+        archHole.lineTo(wx + 0.32, 1.12);
+        archHole.absarc(wx, 1.12, 0.32, 0, Math.PI, false);
+        archHole.lineTo(wx - 0.32, 0.42);
+        frontShape.holes.push(archHole);
+      });
+
+      const frontWallGeo = new THREE.ExtrudeGeometry(frontShape, { depth: wallThick, bevelEnabled: false, curveSegments: 20 });
+      const frontWall = new THREE.Mesh(frontWallGeo, mdfMaterials);
+      frontWall.position.z = houseD / 2 - wallThick;
       frontWall.castShadow = true;
       frontWall.receiveShadow = true;
       houseGroup.add(frontWall);
 
-      // 원형 창 십자(+) MDF 프레임
-      const crossV = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.72, wallT + 0.01), mdfBurntMat);
-      crossV.position.set(0, 2.38, houseD / 2 - wallT / 2);
-      const crossH = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.08, wallT + 0.01), mdfBurntMat);
-      crossH.position.set(0, 2.38, houseD / 2 - wallT / 2);
-      houseGroup.add(crossV, crossH);
+      // 원형 창 십자(+) 프레임 & 좌우 아치창 격자살
+      const barMat = mdfBurnMat;
+      const crossH = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.08, wallThick), mdfFaceMat);
+      crossH.position.set(0, 2.55, houseD / 2 - wallThick / 2);
+      const crossV = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.76, wallThick), mdfFaceMat);
+      crossV.position.set(0, 2.55, houseD / 2 - wallThick / 2);
+      houseGroup.add(crossH, crossV);
 
-      // 좌우 아치 창 격자살
-      [-1.06, 1.06].forEach(wx => {
-        const mv = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.72, wallT + 0.01), mdfBurntMat);
-        mv.position.set(wx, 0.74, houseD / 2 - wallT / 2);
-        const mh = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.06, wallT + 0.01), mdfBurntMat);
-        mh.position.set(wx, 0.76, houseD / 2 - wallT / 2);
-        houseGroup.add(mv, mh);
+      [-1.08, 1.08].forEach(wx => {
+        const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.07, 1.02, wallThick), mdfFaceMat);
+        vBar.position.set(wx, 0.93, houseD / 2 - wallThick / 2);
+        const hBar1 = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.07, wallThick), mdfFaceMat);
+        hBar1.position.set(wx, 0.78, houseD / 2 - wallThick / 2);
+        const hBar2 = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.07, wallThick), mdfFaceMat);
+        hBar2.position.set(wx, 1.10, houseD / 2 - wallThick / 2);
+        houseGroup.add(vBar, hBar1, hBar2);
       });
 
       // 후면 박공벽
       const backShape = new THREE.Shape();
       backShape.moveTo(-houseW / 2, 0);
       backShape.lineTo(houseW / 2, 0);
-      backShape.lineTo(houseW / 2, eaveH);
+      backShape.lineTo(houseW / 2, wallH);
       backShape.lineTo(0, peakH);
-      backShape.lineTo(-houseW / 2, eaveH);
+      backShape.lineTo(-houseW / 2, wallH);
       backShape.closePath();
-      const backWall = new THREE.Mesh(
-        new THREE.ExtrudeGeometry(backShape, { depth: wallT, bevelEnabled: false }),
-        mdfMats
-      );
-      backWall.position.set(0, 0, -houseD / 2);
+      const backWallGeo = new THREE.ExtrudeGeometry(backShape, { depth: wallThick, bevelEnabled: false });
+      const backWall = new THREE.Mesh(backWallGeo, mdfMaterials);
+      backWall.position.z = -houseD / 2;
       backWall.castShadow = true;
-      backWall.receiveShadow = true;
       houseGroup.add(backWall);
 
-      // 좌·우 측벽
-      [-1, 1].forEach(side => {
+      // 좌·우 측벽 (아치형 창문 포함)
+      [-1, 1].forEach(dir => {
         const sideShape = new THREE.Shape();
-        sideShape.moveTo(-houseD / 2, 0);
-        sideShape.lineTo(houseD / 2, 0);
-        sideShape.lineTo(houseD / 2, eaveH);
-        sideShape.lineTo(-houseD / 2, eaveH);
+        sideShape.moveTo(-houseD / 2 + wallThick, 0);
+        sideShape.lineTo(houseD / 2 - wallThick, 0);
+        sideShape.lineTo(houseD / 2 - wallThick, wallH);
+        sideShape.lineTo(-houseD / 2 + wallThick, wallH);
         sideShape.closePath();
-        addArchHole(sideShape, 0, 0.42, 0.78, 0.56, 0.39);
-        const sideGeo = new THREE.ExtrudeGeometry(sideShape, { depth: wallT, bevelEnabled: false });
-        sideGeo.rotateY(Math.PI / 2);
-        const sideWall = new THREE.Mesh(sideGeo, mdfMats);
-        sideWall.position.set(side * (houseW / 2 - (side > 0 ? wallT : 0)), 0, 0);
-        sideWall.castShadow = true;
-        sideWall.receiveShadow = true;
-        houseGroup.add(sideWall);
 
-        const sv = new THREE.Mesh(new THREE.BoxGeometry(wallT + 0.02, 0.94, 0.06), mdfBurntMat);
-        sv.position.set(side * (houseW / 2 - wallT / 2), 0.9, 0);
-        const sh = new THREE.Mesh(new THREE.BoxGeometry(wallT + 0.02, 0.06, 0.78), mdfBurntMat);
-        sh.position.set(side * (houseW / 2 - wallT / 2), 0.92, 0);
-        houseGroup.add(sv, sh);
+        const sHole = new THREE.Path();
+        sHole.moveTo(-0.38, 0.52);
+        sHole.lineTo(0.38, 0.52);
+        sHole.lineTo(0.38, 1.25);
+        sHole.absarc(0, 1.25, 0.38, 0, Math.PI, false);
+        sHole.closePath();
+        sideShape.holes.push(sHole);
+
+        const sideGeo = new THREE.ExtrudeGeometry(sideShape, { depth: wallThick, bevelEnabled: false, curveSegments: 16 });
+        sideGeo.rotateY(Math.PI / 2);
+        const sideMesh = new THREE.Mesh(sideGeo, mdfMaterials);
+        if (dir === -1) sideMesh.position.x = -houseW / 2;
+        if (dir === 1) sideMesh.position.x = houseW / 2 - wallThick;
+        sideMesh.castShadow = true;
+        houseGroup.add(sideMesh);
       });
 
-      // 박공 지붕 2장
-      const roofLen = 2.48;
-      const roofDepth = houseD + 0.52;
-      const roofAngle = Math.atan2(peakH - eaveH, houseW / 2);
+      // 박공 지붕 (좌·우 경사판 + 마룻대 핑거조인트 & 지붕 결합 탭 디테일)
+      const roofSlopeLen = 2.48;
+      const roofDepth = houseD + 0.42;
+      const roofAngle = Math.atan2(peakH - wallH, houseW / 2);
 
       [-1, 1].forEach(side => {
-        const panelGroup = new THREE.Group();
-        panelGroup.position.set(0, peakH + 0.05, 0);
-        panelGroup.rotation.z = -side * roofAngle;
+        const pivot = new THREE.Group();
+        pivot.position.set(0, peakH + 0.04, 0);
+        pivot.rotation.z = side === -1 ? roofAngle : -roofAngle;
 
-        const rShape = makeRoundedRectShape(0, -roofDepth / 2, roofLen, roofDepth, 0.04);
-        addRectHole(rShape, 0.45, -1.02, 0.14, 0.44);
-        addRectHole(rShape, 0.45, 0.58, 0.14, 0.44);
-        addRectHole(rShape, 1.75, -1.02, 0.14, 0.44);
-        addRectHole(rShape, 1.75, 0.58, 0.14, 0.44);
+        const panel = new THREE.Mesh(new THREE.BoxGeometry(roofSlopeLen, 0.17, roofDepth), mdfRoofFaceMat);
+        panel.position.set(side * (roofSlopeLen / 2 - 0.05), 0, 0);
+        panel.castShadow = true;
+        panel.receiveShadow = true;
+        pivot.add(panel);
 
-        const rGeo = new THREE.ExtrudeGeometry(rShape, { depth: 0.15, bevelEnabled: false });
-        rGeo.rotateX(Math.PI / 2);
-        if (side === -1) {
-          rGeo.translate(-roofLen, 0.15, 0);
-        } else {
-          rGeo.translate(0, 0.15, 0);
-        }
-        const roofMesh = new THREE.Mesh(rGeo, mdfMats);
-        roofMesh.castShadow = true;
-        roofMesh.receiveShadow = true;
-        panelGroup.add(roofMesh);
-        houseGroup.add(panelGroup);
+        // 지붕 위 레이저 탭 구멍 4개 표현 (실제 키트 디테일)
+        [-0.85, 0.85].forEach(tz => {
+          [0.45, 1.85].forEach(tx => {
+            const tabMesh = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.18, 0.15), barMat);
+            tabMesh.position.set(side * tx, 0.005, tz);
+            pivot.add(tabMesh);
+          });
+        });
+
+        houseGroup.add(pivot);
       });
 
-      // 마룻대 레이저 그을린 핑거조인트 탭
-      for (let i = -3; i <= 3; i++) {
-        const tab = new THREE.Mesh(
-          new THREE.BoxGeometry(0.18, 0.17, 0.28),
-          i % 2 === 0 ? mdfBurntMat : mdfSurfaceMat
-        );
-        tab.position.set(0, peakH + 0.07, i * 0.44);
-        houseGroup.add(tab);
-      }
+      // 마룻대 암수 맞물림 라인
+      const ridgeBeam = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.16, roofDepth + 0.02), barMat);
+      ridgeBeam.position.set(0, peakH + 0.06, 0);
+      ridgeBeam.castShadow = true;
+      houseGroup.add(ridgeBeam);
 
-      // 현관 물결 처마 + 좌우 지지대
-      const porchGroup = new THREE.Group();
-      porchGroup.position.set(0, 0, houseD / 2);
-      houseGroup.add(porchGroup);
+      // 정면 물결 처마 현관 캐노피 & 좌우 지지 기둥
+      const awningShape = new THREE.Shape();
+      awningShape.moveTo(-0.68, 0.22);
+      awningShape.lineTo(0.68, 0.22);
+      awningShape.lineTo(0.68, 0);
+      awningShape.quadraticCurveTo(0.51, -0.16, 0.34, 0);
+      awningShape.quadraticCurveTo(0.17, -0.16, 0.0, 0);
+      awningShape.quadraticCurveTo(-0.17, -0.16, -0.34, 0);
+      awningShape.quadraticCurveTo(-0.51, -0.16, -0.68, 0);
+      awningShape.closePath();
 
-      [-0.48, 0.48].forEach(px => {
-        const pCol = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.12, 0.42), mdfSurfaceMat);
-        pCol.position.set(px, 0.56, 0.28);
-        pCol.castShadow = true;
-        porchGroup.add(pCol);
-        const pEdge = new THREE.Mesh(new THREE.BoxGeometry(0.125, 1.12, 0.04), mdfBurntMat);
-        pEdge.position.set(px, 0.56, 0.48);
-        porchGroup.add(pEdge);
+      const awningGeo = new THREE.ExtrudeGeometry(awningShape, { depth: 0.82, bevelEnabled: false, curveSegments: 12 });
+      const awningPivot = new THREE.Group();
+      awningPivot.position.set(0, 1.48, houseD / 2);
+      awningPivot.rotation.x = 0.24;
+      const awningMesh = new THREE.Mesh(awningGeo, mdfRoofMaterials);
+      awningMesh.castShadow = true;
+      awningPivot.add(awningMesh);
+      houseGroup.add(awningPivot);
+
+      [-0.54, 0.54].forEach(px => {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.45, 0.58), mdfFaceMat);
+        post.position.set(px, 0.725, houseD / 2 + 0.28);
+        post.castShadow = true;
+        houseGroup.add(post);
       });
 
-      const canopyShape = new THREE.Shape();
-      canopyShape.moveTo(-0.62, 0);
-      canopyShape.lineTo(0.62, 0);
-      canopyShape.lineTo(0.62, 0.62);
-      for (let i = 0; i < 4; i++) {
-        const cx = 0.465 - i * 0.31;
-        canopyShape.absarc(cx, 0.62, 0.155, 0, Math.PI, false);
-      }
-      canopyShape.lineTo(-0.62, 0);
-      const canopyGeo = new THREE.ExtrudeGeometry(canopyShape, { depth: 0.11, bevelEnabled: false });
-      canopyGeo.rotateX(Math.PI / 2 + 0.34);
-      const canopyMesh = new THREE.Mesh(canopyGeo, mdfMats);
-      canopyMesh.position.set(0, 1.38, -0.02);
-      canopyMesh.castShadow = true;
-      porchGroup.add(canopyMesh);
-
-      // 정면 원형창 아래 미니 크리스마스 리스 + 빨간 리본
+      // [크리스마스 디테일 1] 정면 미니 크리스마스 리스
       const wreathGroup = new THREE.Group();
-      wreathGroup.position.set(0, 1.72, houseD / 2 + 0.05);
-      const wreathRing = new THREE.Mesh(
+      wreathGroup.position.set(0, 1.93, houseD / 2 + 0.04);
+      const wreathTorus = new THREE.Mesh(
         new THREE.TorusGeometry(0.21, 0.065, 10, 22),
-        new THREE.MeshStandardMaterial({ color: 0x1e6b3a, roughness: 0.75 })
+        new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.6 })
       );
-      wreathGroup.add(wreathRing);
-      for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI * 2;
-        const berry = new THREE.Mesh(
-          new THREE.SphereGeometry(0.032, 8, 8),
-          new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0xe11d48 : 0xfacc15, roughness: 0.4 })
-        );
-        berry.position.set(Math.cos(a) * 0.2, Math.sin(a) * 0.2, 0.055);
+      wreathGroup.add(wreathTorus);
+      const berryMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.35 });
+      const goldBerryMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.3 });
+      for (let b = 0; b < 6; b++) {
+        const ang = (b / 6) * Math.PI * 2;
+        const berry = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 8), b % 2 === 0 ? berryMat : goldBerryMat);
+        berry.position.set(Math.cos(ang) * 0.21, Math.sin(ang) * 0.21, 0.05);
         wreathGroup.add(berry);
       }
-      const bowLeft = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.16, 6), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
-      bowLeft.position.set(-0.06, -0.2, 0.06);
-      bowLeft.rotation.z = 0.45;
-      const bowRight = bowLeft.clone();
-      bowRight.position.x = 0.06;
-      bowRight.rotation.z = -0.45;
-      wreathGroup.add(bowLeft, bowRight);
+      const ribbonBow = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.08, 0.05), berryMat);
+      ribbonBow.position.set(0, 0.2, 0.05);
+      wreathGroup.add(ribbonBow);
       houseGroup.add(wreathGroup);
 
-      // 앞 지붕 처마선 미니 알전구 가랜드
-      eaveLightMeshes = [];
-      const bulbColors = [0xff4d4f, 0x34d399, 0xfbbf24, 0x60a5fa];
-      const eaveCount = 11;
-      for (let i = 0; i < eaveCount; i++) {
-        const t = i / (eaveCount - 1);
-        const sideT = t < 0.5 ? t * 2 : (1 - t) * 2;
-        const ex = (t - 0.5) * 3.7;
-        const ey = eaveH - 0.12 + sideT * (peakH - eaveH + 0.12);
-        const col = bulbColors[i % bulbColors.length];
-        const bMat = new THREE.MeshStandardMaterial({
-          color: col,
-          emissive: col,
-          emissiveIntensity: 0.55,
-          roughness: 0.25
-        });
-        const bMesh = new THREE.Mesh(new THREE.SphereGeometry(0.052, 8, 8), bMat);
-        bMesh.position.set(ex, ey, houseD / 2 + 0.26);
-        bMesh.userData.phase = i * 0.7;
-        houseGroup.add(bMesh);
-        eaveLightMeshes.push(bMesh);
+      // [크리스마스 디테일 2] 지붕 정면 처마 미니 알전구 가랜드
+      const bulbColors = [0xef4444, 0x22c55e, 0xfacc15, 0x38bdf8];
+      for (let side = -1; side <= 1; side += 2) {
+        for (let step = 0; step < 5; step++) {
+          const t = (step + 0.55) / 5.1;
+          const bx = side * (0.18 + t * 1.68);
+          const by = peakH - 0.05 - t * 1.66;
+          const cHex = bulbColors[(step + (side > 0 ? 1 : 0)) % bulbColors.length];
+          const bMat = new THREE.MeshStandardMaterial({
+            color: cHex,
+            emissive: cHex,
+            emissiveIntensity: 0.55,
+            roughness: 0.3
+          });
+          fairyBulbMats.push({ mat: bMat, phase: step * 0.9 + (side > 0 ? 1.5 : 0) });
+          const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), bMat);
+          bulb.position.set(bx, by, houseD / 2 + 0.15);
+          houseGroup.add(bulb);
+        }
       }
 
-      // 4번 거실등 내부 전구 + 창문 발광 판넬 + PointLight
-      houseBulbMat = new THREE.MeshStandardMaterial({
-        color: 0xfff8dc,
-        emissive: 0xffc13b,
+      // 집 내부 창문 발광 레이어 (지붕 밖으로 절대 삐져나오지 않는 오각형 박공 구조) & 그림자 차폐 포인트 라이트
+      const winGlowMatFront = new THREE.MeshStandardMaterial({
+        color: 0x2b1f16,
+        emissive: 0xffa822,
         emissiveIntensity: 0,
-        roughness: 0.2
+        roughness: 0.45,
+        transparent: true,
+        opacity: 0.92
       });
-      const interiorBulb = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 16), houseBulbMat);
-      interiorBulb.position.set(0, 1.35, 0);
-      houseGroup.add(interiorBulb);
+      houseGlowMats.push(winGlowMatFront);
 
-      windowGlowMats = [];
-      const createInnerGlowSheet = (w, h, x, y, z, rotY = 0) => {
-        const mat = new THREE.MeshBasicMaterial({
-          color: 0xffd166,
-          transparent: true,
-          opacity: 0,
-          side: THREE.DoubleSide
-        });
-        const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
-        m.position.set(x, y, z);
-        m.rotation.y = rotY;
-        houseGroup.add(m);
-        windowGlowMats.push(mat);
-      };
-      createInnerGlowSheet(0.74, 0.74, 0, 2.38, houseD / 2 - wallT - 0.02);
-      createInnerGlowSheet(0.6, 0.78, -1.06, 0.76, houseD / 2 - wallT - 0.02);
-      createInnerGlowSheet(0.6, 0.78, 1.06, 0.76, houseD / 2 - wallT - 0.02);
-      createInnerGlowSheet(0.84, 1.15, 0, 0.58, houseD / 2 - wallT - 0.02);
-      createInnerGlowSheet(0.82, 0.98, -houseW / 2 + wallT + 0.02, 0.9, 0, Math.PI / 2);
-      createInnerGlowSheet(0.82, 0.98, houseW / 2 - wallT - 0.02, 0.9, 0, Math.PI / 2);
+      const innerGableShape = new THREE.Shape();
+      innerGableShape.moveTo(-1.36, 0.05);
+      innerGableShape.lineTo(1.36, 0.05);
+      innerGableShape.lineTo(1.36, 1.85);
+      innerGableShape.lineTo(0, 3.22);
+      innerGableShape.lineTo(-1.36, 1.85);
+      innerGableShape.closePath();
 
-      houseInteriorLight = new THREE.PointLight(0xffb833, 0, 8.5, 1.5);
-      houseInteriorLight.position.set(0, 1.45, 0.25);
+      const innerGlowGeo = new THREE.ExtrudeGeometry(innerGableShape, { depth: 2.16, bevelEnabled: false });
+      const innerGlowMesh = new THREE.Mesh(innerGlowGeo, winGlowMatFront);
+      innerGlowMesh.position.z = -1.08;
+      innerGlowMesh.castShadow = false;
+      innerGlowMesh.receiveShadow = false;
+      houseGroup.add(innerGlowMesh);
+
+      houseInteriorLight = new THREE.PointLight(0xffb347, 0, 4.5, 2);
+      houseInteriorLight.position.set(0, 1.55, 0.05);
+      houseInteriorLight.castShadow = true;
+      houseInteriorLight.shadow.mapSize.width = 512;
+      houseInteriorLight.shadow.mapSize.height = 512;
+      houseInteriorLight.shadow.camera.near = 0.1;
+      houseInteriorLight.shadow.camera.far = 5.5;
+      houseInteriorLight.shadow.bias = -0.0025;
       houseGroup.add(houseInteriorLight);
 
-      housePorchLight = new THREE.PointLight(0xffc95c, 0, 5.5, 1.6);
-      housePorchLight.position.set(0, 1.2, houseD / 2 + 0.75);
+      housePorchLight = new THREE.PointLight(0xffcf6e, 0, 1.9, 2);
+      housePorchLight.position.set(0, 0.85, houseD / 2 - 0.05);
       houseGroup.add(housePorchLight);
 
-      // =====================================================================
-      // C. 5번 가로등 — 원목 MDF 가로등 타워 (4단 창 구멍 + 꼭대기 황금 별)
-      // =====================================================================
+      registerClickable(houseGroup, 4);
+
+      // -----------------------------------------------------------------------
+      // C. MDF 가로등 타워 (5번 가로등 · 정면 4단 사각 창 + 황금 별 토퍼)
+      // -----------------------------------------------------------------------
       const towerGroup = new THREE.Group();
-      towerGroup.position.set(0.35, 0.22, 1.45);
-      towerGroup.rotation.y = -0.18;
-      towerGroup.userData = { pin: 5 };
+      towerGroup.position.set(-0.2, 0, 1.45);
+      towerGroup.rotation.y = -0.12;
       scene.add(towerGroup);
-      interactiveGroups.push(towerGroup);
 
       const towerShape = new THREE.Shape();
-      towerShape.moveTo(-0.34, 0);
-      towerShape.lineTo(0.34, 0);
-      towerShape.lineTo(0.54, 0.62);
-      towerShape.lineTo(0.31, 3.15);
-      towerShape.absarc(0, 3.15, 0.31, 0, Math.PI, false);
-      towerShape.lineTo(-0.54, 0.62);
+      towerShape.moveTo(-0.32, 0);
+      towerShape.lineTo(0.32, 0);
+      towerShape.lineTo(0.32, 0.25);
+      towerShape.quadraticCurveTo(0.72, 0.35, 0.66, 0.95);
+      towerShape.lineTo(0.34, 3.65);
+      towerShape.absarc(0, 3.65, 0.34, 0, Math.PI, false);
+      towerShape.lineTo(-0.66, 0.95);
+      towerShape.quadraticCurveTo(-0.72, 0.35, -0.32, 0.25);
       towerShape.closePath();
 
-      const slotYs = [0.85, 1.48, 2.11, 2.72];
-      slotYs.forEach(sy => addRectHole(towerShape, -0.16, sy, 0.32, 0.24));
+      // 세로 일렬 4칸 직사각형 창 구멍
+      const slotHeights = [1.15, 1.82, 2.48, 3.12];
+      slotHeights.forEach(sy => {
+        const hPath = new THREE.Path();
+        hPath.moveTo(-0.14, sy - 0.13);
+        hPath.lineTo(0.14, sy - 0.13);
+        hPath.lineTo(0.14, sy + 0.13);
+        hPath.lineTo(-0.14, sy + 0.13);
+        hPath.closePath();
+        towerShape.holes.push(hPath);
+      });
 
-      const towerGeo = new THREE.ExtrudeGeometry(towerShape, { depth: 0.16, bevelEnabled: false });
-      towerGeo.translate(0, 0, -0.08);
-      const towerFront = new THREE.Mesh(towerGeo, mdfMats);
-      towerFront.castShadow = true;
-      towerFront.receiveShadow = true;
-      towerGroup.add(towerFront);
+      const towerGeo = new THREE.ExtrudeGeometry(towerShape, { depth: 0.17, bevelEnabled: false, curveSegments: 18 });
+      const towerFrontMesh = new THREE.Mesh(towerGeo, mdfMaterials);
+      towerFrontMesh.castShadow = true;
+      towerFrontMesh.receiveShadow = true;
+      towerGroup.add(towerFrontMesh);
 
-      const finShape = new THREE.Shape();
-      finShape.moveTo(0, 0);
-      finShape.lineTo(0.68, 0);
-      finShape.lineTo(0.28, 3.15);
-      finShape.lineTo(0, 3.15);
-      finShape.closePath();
-      const finGeo = new THREE.ExtrudeGeometry(finShape, { depth: 0.14, bevelEnabled: false });
-      finGeo.rotateY(Math.PI / 2);
-      finGeo.translate(-0.07, 0, -0.06);
-      const towerFin = new THREE.Mesh(finGeo, mdfMats);
-      towerFin.castShadow = true;
-      towerGroup.add(towerFin);
+      // 타워 하단 고정 받침대 & 4단 창 후면 빛샘 차단 커버 (타워 실루엣 밖으로 돌출되지 않음)
+      const towerBaseBracket = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.72, 0.28), mdfFaceMat);
+      towerBaseBracket.position.set(0, 0.36, -0.14);
+      towerBaseBracket.castShadow = true;
+      towerGroup.add(towerBaseBracket);
 
-      towerSlotMats = [];
-      slotYs.forEach(sy => {
+      const towerBackCover = new THREE.Mesh(new THREE.BoxGeometry(0.36, 2.36, 0.06), mdfBurnMat);
+      towerBackCover.position.set(0, 2.14, -0.03);
+      towerBackCover.castShadow = true;
+      towerGroup.add(towerBackCover);
+
+      // 4단 창 내부 LED 발광 블록
+      slotHeights.forEach(sy => {
         const sMat = new THREE.MeshStandardMaterial({
-          color: 0x3b2a1d,
-          emissive: 0xffd166,
+          color: 0x3b2a1e,
+          emissive: 0xffe066,
           emissiveIntensity: 0,
           roughness: 0.3
         });
-        const sMesh = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.23, 0.12), sMat);
-        sMesh.position.set(0, sy + 0.12, -0.01);
-        towerGroup.add(sMesh);
         towerSlotMats.push(sMat);
+        const ledCell = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.23, 0.12), sMat);
+        ledCell.position.set(0, sy, 0.06);
+        towerGroup.add(ledCell);
       });
 
+      // [크리스마스 디테일 3] 가로등 꼭대기 입체 황금 별
+      const starShape = new THREE.Shape();
+      const outerR = 0.34;
+      const innerR = 0.15;
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const a = (i * Math.PI) / 5 - Math.PI / 2;
+        const sx = Math.cos(a) * r;
+        const sy = Math.sin(a) * r;
+        if (i === 0) starShape.moveTo(sx, sy);
+        else starShape.lineTo(sx, sy);
+      }
+      starShape.closePath();
+      const starGeo = new THREE.ExtrudeGeometry(starShape, { depth: 0.1, bevelEnabled: false });
       towerStarMat = new THREE.MeshStandardMaterial({
         color: 0xfacc15,
         emissive: 0xf59e0b,
-        emissiveIntensity: 0.32,
-        roughness: 0.28,
-        metalness: 0.35
+        emissiveIntensity: 0.3,
+        roughness: 0.3
       });
-      const topStar = createChristmasStarMesh(towerStarMat);
-      topStar.position.set(0, 3.68, 0);
-      topStar.castShadow = true;
-      towerGroup.add(topStar);
+      const starMesh = new THREE.Mesh(starGeo, towerStarMat);
+      starMesh.position.set(0, 4.24, 0.035);
+      towerGroup.add(starMesh);
 
-      towerLight = new THREE.PointLight(0xffd260, 0, 7.2, 1.6);
-      towerLight.position.set(0, 2.05, 0.55);
-      towerGroup.add(towerLight);
+      towerPointLight = new THREE.PointLight(0xffcf56, 0, 3.0, 2);
+      towerPointLight.position.set(0, 2.15, 0.38);
+      towerGroup.add(towerPointLight);
 
-      // =====================================================================
-      // D. MDF 미니 격자 울타리 (# 모양)
-      // =====================================================================
-      [
-        [-3.95, 0.22, 0.95, Math.PI * 0.45],
-        [-3.1, 0.22, 2.38, Math.PI * 0.24],
-        [-1.95, 0.22, 2.95, 0.04],
-        [-0.78, 0.22, 2.68, -0.38],
-        [1.92, 0.22, 1.66, 0],
-        [3.78, 0.22, 1.66, 0]
-      ].forEach(([fx, fy, fz, rot]) => {
-        const f = createMdfFence(mdfSurfaceMat, mdfBurntMat);
-        f.position.set(fx, fy, fz);
-        f.rotation.y = rot;
+      registerClickable(towerGroup, 5);
+
+      // -----------------------------------------------------------------------
+      // D. MDF 미니 원목 피켓 울타리 (깨짐 없는 Extrude 입체 구조 & 곡선 정렬)
+      // -----------------------------------------------------------------------
+      const fenceFaceMat = new THREE.MeshStandardMaterial({ map: mdfTex, color: 0xe2c9a6, roughness: 0.76 });
+      const fenceEdgeMat = new THREE.MeshStandardMaterial({ color: 0x5c3a24, roughness: 0.86 });
+      const fenceMaterials = [fenceFaceMat, fenceEdgeMat];
+
+      // 코티지 아치형 세로 기둥 Shape
+      const pw = 0.066;
+      const picketBodyH = 0.51;
+      const picketTipH = 0.65;
+      const picketShape = new THREE.Shape();
+      picketShape.moveTo(-pw, 0);
+      picketShape.lineTo(pw, 0);
+      picketShape.lineTo(pw, picketBodyH);
+      picketShape.quadraticCurveTo(pw * 0.85, picketBodyH + 0.09, 0, picketTipH);
+      picketShape.quadraticCurveTo(-pw * 0.85, picketBodyH + 0.09, -pw, picketBodyH);
+      picketShape.closePath();
+      const picketGeo = new THREE.ExtrudeGeometry(picketShape, { depth: 0.076, bevelEnabled: false, curveSegments: 10 });
+
+      // 끝이 둥근 캡슐형 가로살 Shape
+      const rw = 0.43;
+      const rh = 0.045;
+      const railShape = new THREE.Shape();
+      railShape.moveTo(-rw, -rh);
+      railShape.lineTo(rw, -rh);
+      railShape.quadraticCurveTo(rw + rh, -rh, rw + rh, 0);
+      railShape.quadraticCurveTo(rw + rh, rh, rw, rh);
+      railShape.lineTo(-rw, rh);
+      railShape.quadraticCurveTo(-rw - rh, rh, -rw - rh, 0);
+      railShape.quadraticCurveTo(-rw - rh, -rh, -rw, -rh);
+      railShape.closePath();
+      const railGeo = new THREE.ExtrudeGeometry(railShape, { depth: 0.052, bevelEnabled: false, curveSegments: 10 });
+
+      function createMdfFence() {
+        const fg = new THREE.Group();
+
+        // 세로 피켓 기둥 3개
+        [-0.31, 0, 0.31].forEach(px => {
+          const post = new THREE.Mesh(picketGeo, fenceMaterials);
+          post.position.set(px, 0, -0.038);
+          post.castShadow = true;
+          post.receiveShadow = true;
+          fg.add(post);
+        });
+
+        // 가로 연결살 2줄
+        [0.20, 0.41].forEach(ry => {
+          const rail = new THREE.Mesh(railGeo, fenceMaterials);
+          rail.position.set(0, ry, -0.026);
+          rail.castShadow = true;
+          rail.receiveShadow = true;
+          fg.add(rail);
+        });
+
+        // 바닥판 레이저 결합 홈 디테일
+        [-0.31, 0.31].forEach(px => {
+          const footSlot = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.018, 0.13), slotMat);
+          footSlot.position.set(px, 0.009, 0);
+          fg.add(footSlot);
+        });
+
+        return fg;
+      }
+
+      const fenceConfigs = [
+        { x: -5.10, z: 0.90, ry: -1.38 },
+        { x: -4.18, z: 2.76, ry: -0.58 },
+        { x: -2.42, z: 3.36, ry: -0.05 },
+        { x: -0.82, z: 3.18, ry:  0.38 },
+        { x:  1.85, z: 1.62, ry:  0 },
+        { x:  4.15, z: 1.62, ry:  0 }
+      ];
+      fenceConfigs.forEach(fc => {
+        const f = createMdfFence();
+        f.position.set(fc.x, 0, fc.z);
+        f.rotation.y = fc.ry;
         scene.add(f);
       });
 
-      // =====================================================================
-      // E. 앞마당 구석 미니 트리 · 꼬마 눈사람 · 선물상자
-      // =====================================================================
+      // -----------------------------------------------------------------------
+      // E. [크리스마스 디테일 4] 앞마당 한쪽 귀여운 미니 트리 · 눈사람 · 선물상자
+      // -----------------------------------------------------------------------
       const xmasProps = new THREE.Group();
-      xmasProps.position.set(-2.95, 0.22, 1.52);
+      xmasProps.position.set(-4.1, 0, 1.65);
       scene.add(xmasProps);
 
-      const snowMound = new THREE.Mesh(
-        new THREE.SphereGeometry(0.72, 14, 10),
-        new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.85 })
+      // 미니 트리
+      const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.09, 0.11, 0.28, 10),
+        new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.9 })
       );
-      snowMound.scale.set(1.2, 0.16, 1.0);
-      snowMound.position.set(0.15, 0.02, 0.1);
-      xmasProps.add(snowMound);
+      trunk.position.y = 0.14;
+      xmasProps.add(trunk);
 
-      const treeTrunk = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.06, 0.08, 0.24, 8),
-        new THREE.MeshStandardMaterial({ color: 0x6b4226 })
-      );
-      treeTrunk.position.set(-0.22, 0.12, -0.08);
-      xmasProps.add(treeTrunk);
-      const treeMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 });
+      const treeGreenMat = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.7 });
       [
-        [0.42, 0.56, 0.42],
-        [0.32, 0.48, 0.72],
-        [0.21, 0.38, 0.98]
-      ].forEach(([r, h, y]) => {
-        const cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 8), treeMat);
-        cone.position.set(-0.22, y, -0.08);
+        { r: 0.46, h: 0.58, y: 0.52 },
+        { r: 0.36, h: 0.52, y: 0.88 },
+        { r: 0.25, h: 0.45, y: 1.18 }
+      ].forEach(layer => {
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(layer.r, layer.h, 14), treeGreenMat);
+        cone.position.y = layer.y;
         cone.castShadow = true;
         xmasProps.add(cone);
       });
       const miniTreeStar = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.075),
-        new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xf59e0b, emissiveIntensity: 0.55 })
+        new THREE.OctahedronGeometry(0.1),
+        new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xf59e0b, emissiveIntensity: 0.45 })
       );
-      miniTreeStar.position.set(-0.22, 1.22, -0.08);
+      miniTreeStar.position.y = 1.45;
       xmasProps.add(miniTreeStar);
 
-      const snowMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.65 });
-      const smBody = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 12), snowMat);
-      smBody.position.set(0.38, 0.22, 0.25);
-      smBody.castShadow = true;
-      const smHead = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), snowMat);
-      smHead.position.set(0.38, 0.48, 0.25);
-      const smScarf = new THREE.Mesh(
-        new THREE.TorusGeometry(0.11, 0.032, 8, 16),
-        new THREE.MeshStandardMaterial({ color: 0xdc2626 })
-      );
-      smScarf.rotation.x = Math.PI / 2;
-      smScarf.position.set(0.38, 0.37, 0.25);
-      const smHat = new THREE.Mesh(
-        new THREE.ConeGeometry(0.11, 0.24, 10),
-        new THREE.MeshStandardMaterial({ color: 0xdc2626 })
-      );
-      smHat.position.set(0.38, 0.68, 0.25);
-      smHat.rotation.z = -0.18;
-      const smPom = new THREE.Mesh(new THREE.SphereGeometry(0.038, 8, 8), snowMat);
-      smPom.position.set(0.42, 0.8, 0.25);
-      const smNose = new THREE.Mesh(
-        new THREE.ConeGeometry(0.025, 0.1, 6),
+      // 꼬마 눈사람
+      const snowWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 });
+      const snowman = new THREE.Group();
+      snowman.position.set(0.72, 0, 0.28);
+      const body1 = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 14), snowWhiteMat);
+      body1.position.y = 0.22;
+      const body2 = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 14), snowWhiteMat);
+      body2.position.y = 0.56;
+      const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.035, 8, 16), berryMat);
+      scarf.rotation.x = Math.PI / 2;
+      scarf.position.y = 0.43;
+      const santaHat = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.28, 12), berryMat);
+      santaHat.position.y = 0.82;
+      const nose = new THREE.Mesh(
+        new THREE.ConeGeometry(0.03, 0.14, 8),
         new THREE.MeshStandardMaterial({ color: 0xf97316 })
       );
-      smNose.rotation.x = Math.PI / 2;
-      smNose.position.set(0.38, 0.48, 0.4);
-      xmasProps.add(smBody, smHead, smScarf, smHat, smPom, smNose);
+      nose.rotation.x = Math.PI / 2;
+      nose.position.set(0, 0.56, 0.19);
+      snowman.add(body1, body2, scarf, santaHat, nose);
+      xmasProps.add(snowman);
 
+      // 미니 선물상자 2개
       const gift1 = new THREE.Mesh(
-        new THREE.BoxGeometry(0.24, 0.2, 0.24),
-        new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.45 })
+        new THREE.BoxGeometry(0.3, 0.26, 0.3),
+        new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.5 })
       );
-      gift1.position.set(0.02, 0.14, 0.48);
-      gift1.rotation.y = 0.3;
-      const gift1Ribbon = new THREE.Mesh(
-        new THREE.BoxGeometry(0.25, 0.21, 0.055),
-        new THREE.MeshStandardMaterial({ color: 0xfacc15 })
-      );
-      gift1.add(gift1Ribbon);
-
+      gift1.position.set(0.38, 0.13, -0.25);
+      const giftRibbon1 = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.28, 0.06), goldBerryMat);
+      giftRibbon1.position.copy(gift1.position);
       const gift2 = new THREE.Mesh(
-        new THREE.BoxGeometry(0.18, 0.16, 0.18),
-        new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.45 })
+        new THREE.BoxGeometry(0.24, 0.22, 0.24),
+        new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.5 })
       );
-      gift2.position.set(-0.24, 0.12, 0.56);
-      gift2.rotation.y = -0.25;
-      const gift2Ribbon = new THREE.Mesh(
-        new THREE.BoxGeometry(0.045, 0.17, 0.19),
-        new THREE.MeshStandardMaterial({ color: 0xfef08a })
-      );
-      gift2.add(gift2Ribbon);
-      xmasProps.add(gift1, gift2);
+      gift2.position.set(0.12, 0.11, 0.44);
+      xmasProps.add(gift1, giftRibbon1, gift2);
 
-      // =====================================================================
-      // F. 6번 선풍기 — 대형 빨간색 유광 4날 프로펠러 (3D 시뮬레이터 체험용)
-      // =====================================================================
-      const fanGroup = new THREE.Group();
-      fanGroup.position.set(2.85, 0.22, 0.65);
-      fanGroup.userData = { pin: 6 };
-      scene.add(fanGroup);
-      interactiveGroups.push(fanGroup);
+      // -----------------------------------------------------------------------
+      // F. 6번 대형 빨간 4날 프로펠러 선풍기 (우측 전면 데크 · 실제 키트 비율)
+      // -----------------------------------------------------------------------
+      const fanStation = new THREE.Group();
+      fanStation.position.set(2.95, 0, 0.55);
+      scene.add(fanStation);
 
-      const standShape = makeRoundedRectShape(-0.28, 0, 0.56, 2.05, 0.08);
-      const standGeo = new THREE.ExtrudeGeometry(standShape, { depth: 0.15, bevelEnabled: false });
-      standGeo.translate(0, 0, -0.075);
-      const fanStand = new THREE.Mesh(standGeo, mdfMats);
+      // MDF 수직 모터 스탠드
+      const fanStand = new THREE.Mesh(new THREE.BoxGeometry(0.62, 2.25, 0.2), mdfBoxZMaterials);
+      fanStand.position.set(0, 1.125, 0);
       fanStand.castShadow = true;
-      fanStand.receiveShadow = true;
-      fanGroup.add(fanStand);
+      fanStation.add(fanStand);
 
+      // 은색 원통형 DC 모터
       const motorBody = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.32, 0.32, 0.72, 20),
-        new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.65, roughness: 0.3 })
+        new THREE.CylinderGeometry(0.36, 0.36, 0.78, 20),
+        new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.55, roughness: 0.35 })
       );
       motorBody.rotation.x = Math.PI / 2;
-      motorBody.position.set(0, 1.75, -0.18);
-      motorBody.castShadow = true;
-      fanGroup.add(motorBody);
+      motorBody.position.set(0, 2.18, -0.24);
+      fanStation.add(motorBody);
 
+      // 회전하는 유광 빨간색 4날 클로버/패들 프로펠러 그룹
       fanBladeGroup = new THREE.Group();
-      fanBladeGroup.position.set(0, 1.75, 0.32);
-      fanGroup.add(fanBladeGroup);
+      fanBladeGroup.position.set(0, 2.18, 0.22);
+      fanStation.add(fanBladeGroup);
 
-      const redPropMat = new THREE.MeshStandardMaterial({
-        color: 0xe32419,
-        roughness: 0.22,
-        metalness: 0.08,
-        side: THREE.DoubleSide
+      const redFanMat = new THREE.MeshStandardMaterial({
+        color: 0xdc2626,
+        roughness: 0.26,
+        metalness: 0.08
       });
-
-      const hubMesh = new THREE.Mesh(new THREE.SphereGeometry(0.38, 22, 16), redPropMat);
-      hubMesh.scale.set(1, 1, 0.68);
-      hubMesh.position.z = 0.06;
-      hubMesh.castShadow = true;
-      fanBladeGroup.add(hubMesh);
 
       const bladeShape = new THREE.Shape();
-      bladeShape.moveTo(-0.14, 0.18);
-      bladeShape.bezierCurveTo(-0.56, 0.55, -0.78, 1.28, -0.35, 1.56);
-      bladeShape.bezierCurveTo(-0.08, 1.72, 0.38, 1.66, 0.56, 1.32);
-      bladeShape.bezierCurveTo(0.72, 1.0, 0.46, 0.42, 0.14, 0.18);
-      bladeShape.closePath();
+      bladeShape.moveTo(0, 0.12);
+      bladeShape.quadraticCurveTo(0.56, 0.32, 0.72, 1.18);
+      bladeShape.quadraticCurveTo(0.76, 1.72, 0.0, 1.78);
+      bladeShape.quadraticCurveTo(-0.76, 1.72, -0.72, 1.18);
+      bladeShape.quadraticCurveTo(-0.56, 0.32, 0, 0.12);
 
-      const bladeGeo = new THREE.ExtrudeGeometry(bladeShape, {
-        depth: 0.045,
-        bevelEnabled: true,
-        bevelThickness: 0.015,
-        bevelSize: 0.015,
-        bevelSegments: 2
-      });
+      const bladeGeo = new THREE.ExtrudeGeometry(bladeShape, { depth: 0.055, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, curveSegments: 18 });
 
       for (let i = 0; i < 4; i++) {
-        const bHolder = new THREE.Group();
-        bHolder.rotation.z = (i * Math.PI) / 2 + 0.32;
-        const bMesh = new THREE.Mesh(bladeGeo, redPropMat);
-        bMesh.rotation.y = 0.24;
-        bMesh.castShadow = true;
-        bHolder.add(bMesh);
-        fanBladeGroup.add(bHolder);
+        const bladeHolder = new THREE.Group();
+        bladeHolder.rotation.z = (i * Math.PI) / 2 + 0.18;
+        const bladeMesh = new THREE.Mesh(bladeGeo, redFanMat);
+        bladeMesh.rotation.y = 0.14;
+        bladeMesh.castShadow = true;
+        bladeHolder.add(bladeMesh);
+        fanBladeGroup.add(bladeHolder);
       }
 
-      // =====================================================================
-      // G. 우측 후면 전자 부품: MDF 칸막이 · 아두이노 우노 · 브레드보드 · 7번 부저 · 점퍼선
-      // =====================================================================
-      const electronicsGroup = new THREE.Group();
-      electronicsGroup.position.set(2.9, 0.22, -1.05);
-      scene.add(electronicsGroup);
+      // 프로펠러 중앙 둥근 빨간 캡
+      const hubCap = new THREE.Mesh(new THREE.SphereGeometry(0.36, 20, 20), redFanMat);
+      hubCap.scale.set(1, 1, 0.68);
+      hubCap.position.z = 0.06;
+      fanBladeGroup.add(hubCap);
 
-      const divider = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.95, 0.12), mdfSurfaceMat);
-      divider.position.set(-0.2, 0.48, -0.95);
-      divider.castShadow = true;
-      electronicsGroup.add(divider);
+      registerClickable(fanStation, 6);
 
-      const arduinoMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(2.35, 0.14, 1.55),
-        new THREE.MeshStandardMaterial({ color: 0x0e7490, roughness: 0.45, metalness: 0.15 })
+      // -----------------------------------------------------------------------
+      // G. 아두이노 우노 · 미니 브레드보드 · 7번 피에조 부저 · 아치형 점퍼선 다발
+      // -----------------------------------------------------------------------
+      const dividerWall = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.15, 2.7), mdfBoxXMaterials);
+      dividerWall.position.set(0.42, 0.575, -0.55);
+      scene.add(dividerWall);
+
+      const boardArea = new THREE.Group();
+      boardArea.position.set(2.95, 0.02, -1.05);
+      scene.add(boardArea);
+
+      // 파란색 아두이노 우노 PCB
+      const unoPcb = new THREE.Mesh(
+        new THREE.BoxGeometry(2.75, 0.14, 2.05),
+        new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.45 })
       );
-      arduinoMesh.position.set(0.15, 0.08, 0.15);
-      arduinoMesh.castShadow = true;
-      electronicsGroup.add(arduinoMesh);
+      unoPcb.position.set(0.2, 0.07, 0);
+      unoPcb.castShadow = true;
+      boardArea.add(unoPcb);
 
-      const header1 = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.16, 0.16), new THREE.MeshStandardMaterial({ color: 0x111827 }));
-      header1.position.set(0.15, 0.22, -0.45);
-      const header2 = header1.clone();
-      header2.position.z = 0.72;
+      // 은색 USB 포트 & 오른쪽 파란 반투명 USB 케이블
       const usbPort = new THREE.Mesh(
-        new THREE.BoxGeometry(0.45, 0.26, 0.36),
-        new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.8, roughness: 0.2 })
+        new THREE.BoxGeometry(0.55, 0.34, 0.46),
+        new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.7, roughness: 0.25 })
       );
-      usbPort.position.set(1.22, 0.24, 0.25);
-      electronicsGroup.add(header1, header2, usbPort);
+      usbPort.position.set(1.42, 0.26, 0.45);
+      boardArea.add(usbPort);
 
-      const usbCableCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(1.45, 0.24, 0.25),
-        new THREE.Vector3(2.2, 0.2, 0.28),
-        new THREE.Vector3(3.1, 0.08, 0.55)
-      ]);
       const usbCable = new THREE.Mesh(
-        new THREE.TubeGeometry(usbCableCurve, 14, 0.09, 8, false),
-        new THREE.MeshStandardMaterial({ color: 0x2563eb, transparent: true, opacity: 0.78, roughness: 0.25 })
+        new THREE.CylinderGeometry(0.11, 0.11, 1.6, 12),
+        new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.82 })
       );
-      electronicsGroup.add(usbCable);
+      usbCable.rotation.z = Math.PI / 2;
+      usbCable.position.set(2.35, 0.24, 0.45);
+      boardArea.add(usbCable);
 
+      // 흰색 미니 브레드보드
       const breadboard = new THREE.Mesh(
-        new THREE.BoxGeometry(1.35, 0.22, 0.92),
+        new THREE.BoxGeometry(1.75, 0.24, 1.32),
         new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 })
       );
-      breadboard.position.set(-0.35, 0.25, 0.12);
+      breadboard.position.set(-0.2, 0.25, -0.05);
       breadboard.castShadow = true;
-      electronicsGroup.add(breadboard);
+      boardArea.add(breadboard);
 
+      // 7번 피에조 부저
       const buzzerGroup = new THREE.Group();
-      buzzerGroup.position.set(4.02, 0.45, -1.28);
-      buzzerGroup.userData = { pin: 7 };
-      scene.add(buzzerGroup);
-      interactiveGroups.push(buzzerGroup);
+      buzzerGroup.position.set(1.25, 0.14, -0.52);
+      boardArea.add(buzzerGroup);
 
       const buzzerBody = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.28, 0.28, 0.34, 20),
-        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.2 })
+        new THREE.CylinderGeometry(0.32, 0.32, 0.44, 20),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35 })
       );
+      buzzerBody.position.y = 0.22;
       buzzerBody.castShadow = true;
+      buzzerGroup.add(buzzerBody);
+
       const buzzerHole = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.08, 0.08, 0.35, 12),
-        new THREE.MeshBasicMaterial({ color: 0x94a3b8 })
+        new THREE.CylinderGeometry(0.1, 0.1, 0.46, 14),
+        new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.5 })
       );
-      buzzerGroup.add(buzzerBody, buzzerHole);
+      buzzerHole.position.y = 0.22;
+      buzzerGroup.add(buzzerHole);
 
-      buzzerWaveMesh = new THREE.Mesh(
-        new THREE.TorusGeometry(0.42, 0.045, 10, 28),
-        new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0 })
+      buzzerWaveRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.36, 0.035, 8, 24),
+        new THREE.MeshBasicMaterial({ color: 0xfb7185, transparent: true, opacity: 0 })
       );
-      buzzerWaveMesh.rotation.x = Math.PI / 2;
-      buzzerWaveMesh.position.y = 0.32;
-      buzzerGroup.add(buzzerWaveMesh);
+      buzzerWaveRing.rotation.x = Math.PI / 2;
+      buzzerWaveRing.position.y = 0.5;
+      buzzerGroup.add(buzzerWaveRing);
 
-      const wireConfigs = [
-        { pts: [[-0.4, 1.4, -0.6], [0.7, 3.1, -0.8], [2.4, 0.65, -0.9]], color: 0x111827 },
-        { pts: [[-0.2, 1.1, -0.3], [1.1, 2.75, -0.4], [2.6, 0.65, -0.7]], color: 0xdc2626 },
-        { pts: [[0.35, 1.8, 1.1], [1.3, 2.35, 0.1], [2.45, 0.68, -0.95]], color: 0x1d4ed8 },
-        { pts: [[2.85, 1.8, 0.2], [2.9, 2.55, -0.3], [2.8, 0.68, -0.9]], color: 0xdc2626 },
-        { pts: [[0.35, 1.35, 1.1], [1.4, 1.65, 0.2], [2.75, 0.62, -0.75]], color: 0x111827 }
+      registerClickable(buzzerGroup, 7);
+
+      // 아치형 점퍼선 다발
+      const jumperSpecs = [
+        { color: 0x1e293b, pts: [[-0.2, 3.6, 1.3], [1.1, 4.3, 0.2], [2.5, 0.45, -1.0]] },
+        { color: 0xdc2626, pts: [[-1.2, 1.8, -0.6], [0.9, 3.1, -0.9], [2.7, 0.45, -1.1]] },
+        { color: 0x2563eb, pts: [[2.95, 2.2, 0.15], [2.9, 3.25, -0.45], [2.8, 0.45, -0.95]] },
+        { color: 0xdc2626, pts: [[2.95, 2.1, 0.1], [3.35, 3.55, -0.55], [3.1, 0.45, -1.15]] },
+        { color: 0xeab308, pts: [[-0.9, 0.8, 0.7], [0.8, 1.35, 0.1], [2.4, 0.45, -0.85]] }
       ];
-      wireConfigs.forEach(w => {
-        const curve = new THREE.CatmullRomCurve3(w.pts.map(p => new THREE.Vector3(p[0], p[1], p[2])));
-        const tube = new THREE.Mesh(
-          new THREE.TubeGeometry(curve, 20, 0.032, 6, false),
-          new THREE.MeshStandardMaterial({ color: w.color, roughness: 0.5 })
-        );
-        scene.add(tube);
+      jumperSpecs.forEach(js => {
+        const curve = new THREE.CatmullRomCurve3(js.pts.map(p => new THREE.Vector3(p[0], p[1], p[2])));
+        const tubeGeo = new THREE.TubeGeometry(curve, 24, 0.032, 8, false);
+        const tubeMat = new THREE.MeshStandardMaterial({ color: js.color, roughness: 0.45 });
+        scene.add(new THREE.Mesh(tubeGeo, tubeMat));
       });
 
-      // =====================================================================
-      // H. 겨울 밤하늘 별빛 & 함박눈 파티클
-      // =====================================================================
-      const starGeo = new THREE.BufferGeometry();
-      const starCount = 110;
-      const starPos = new Float32Array(starCount * 3);
-      for (let i = 0; i < starCount; i++) {
-        starPos[i * 3] = (Math.random() - 0.5) * 44;
-        starPos[i * 3 + 1] = 4 + Math.random() * 16;
-        starPos[i * 3 + 2] = -10 - Math.random() * 18;
-      }
-      starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-      starPoints = new THREE.Points(
-        starGeo,
-        new THREE.PointsMaterial({ color: 0xfef9c3, size: 0.14, transparent: true, opacity: 0.72 })
-      );
-      scene.add(starPoints);
-
-      const snowGeo = new THREE.BufferGeometry();
+      // -----------------------------------------------------------------------
+      // H. 겨울 밤하늘 픽셀 함박눈 파티클
+      // -----------------------------------------------------------------------
       const snowCount = 220;
       const snowPos = new Float32Array(snowCount * 3);
       for (let i = 0; i < snowCount; i++) {
-        snowPos[i * 3] = (Math.random() - 0.5) * 20;
-        snowPos[i * 3 + 1] = Math.random() * 12;
-        snowPos[i * 3 + 2] = (Math.random() - 0.5) * 16;
+        snowPos[i * 3] = (Math.random() - 0.5) * 26;
+        snowPos[i * 3 + 1] = Math.random() * 14;
+        snowPos[i * 3 + 2] = (Math.random() - 0.5) * 22;
       }
+      const snowGeo = new THREE.BufferGeometry();
       snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
-      snowPoints = new THREE.Points(
-        snowGeo,
-        new THREE.PointsMaterial({ color: 0xffffff, size: 0.13, transparent: true, opacity: 0.85 })
-      );
+      const snowMat = new THREE.PointsMaterial({
+        color: 0xffffff,
+        size: 0.16,
+        transparent: true,
+        opacity: 0.85
+      });
+      snowPoints = new THREE.Points(snowGeo, snowMat);
       scene.add(snowPoints);
 
-      attachCanvasControls(renderer.domElement, container);
-
-      const handleResize = () => {
-        if (!renderer || !camera || !container) return;
-        const w = container.clientWidth;
-        const h = container.clientHeight;
-        if (!w || !h) return;
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-        renderer.setSize(w, h);
-      };
-      window.addEventListener('resize', handleResize);
-      if (typeof ResizeObserver !== 'undefined') {
-        new ResizeObserver(handleResize).observe(container);
-      }
-
-      syncHardwareUI();
-      applyEnvironmentModes();
-    }
-
-    function attachCanvasControls(domEl, container) {
-      let isDragging = false;
-      let prevX = 0, prevY = 0;
-      let movedDist = 0;
+      // -----------------------------------------------------------------------
+      // I. 마우스/터치 드래그 회전 · 휠 줌 · 레이캐스터 부품 클릭 이벤트
+      // -----------------------------------------------------------------------
+      const domEl = renderer.domElement;
       const raycaster = new THREE.Raycaster();
-      const pointer = new THREE.Vector2();
+      const pointerNDC = new THREE.Vector2();
+      let isDragging = false;
+      let downX = 0, downY = 0;
+      let prevX = 0, prevY = 0;
 
       domEl.addEventListener('pointerdown', e => {
         isDragging = true;
-        prevX = e.clientX;
-        prevY = e.clientY;
-        movedDist = 0;
+        downX = prevX = e.clientX;
+        downY = prevY = e.clientY;
       });
 
       window.addEventListener('pointermove', e => {
         if (!isDragging) return;
         const dx = e.clientX - prevX;
         const dy = e.clientY - prevY;
-        movedDist += Math.hypot(dx, dy);
         prevX = e.clientX;
         prevY = e.clientY;
 
-        camOrbit.theta -= dx * 0.008;
-        camOrbit.phi = Math.max(0.28, Math.min(Math.PI / 2 - 0.08, camOrbit.phi - dy * 0.007));
+        camOrbit.theta -= dx * 0.0075;
+        camOrbit.phi = Math.max(0.28, Math.min(1.46, camOrbit.phi - dy * 0.0075));
         updateCameraPosition();
       });
 
       window.addEventListener('pointerup', e => {
         if (!isDragging) return;
         isDragging = false;
-        if (movedDist < 6) {
+        const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
+        if (moved < 6 && e.target === domEl) {
           const rect = domEl.getBoundingClientRect();
-          if (
-            e.clientX >= rect.left && e.clientX <= rect.right &&
-            e.clientY >= rect.top && e.clientY <= rect.bottom
-          ) {
-            pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-            pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-            raycaster.setFromCamera(pointer, camera);
-            const hits = raycaster.intersectObjects(interactiveGroups, true);
-            if (hits.length > 0) {
-              let obj = hits[0].object;
-              while (obj && !obj.userData.pin) obj = obj.parent;
-              if (obj && obj.userData.pin) {
-                window.togglePinFromHud(obj.userData.pin);
-              }
-            }
+          pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(pointerNDC, camera);
+          const hits = raycaster.intersectObjects(clickableMeshes, false);
+          if (hits.length > 0) {
+            const hitPin = hits[0].object.userData.pin;
+            if (hitPin) window.togglePinFromHud(hitPin);
           }
         }
       });
 
-      container.addEventListener('wheel', e => {
+      domEl.addEventListener('wheel', e => {
         e.preventDefault();
-        camOrbit.radius = Math.max(6.8, Math.min(22, camOrbit.radius + e.deltaY * 0.01));
+        camOrbit.radius = Math.max(8.5, Math.min(26, camOrbit.radius + e.deltaY * 0.01));
         updateCameraPosition();
       }, { passive: false });
+
+      window.addEventListener('resize', () => {
+        if (!renderer || !camera) return;
+        const nw = container.clientWidth;
+        const nh = container.clientHeight;
+        if (nw <= 0 || nh <= 0) return;
+        camera.aspect = nw / nh;
+        camera.updateProjectionMatrix();
+        renderer.setSize(nw, nh);
+      });
     }
 
     function animateScene() {
       requestAnimationFrame(animateScene);
-      if (!renderer || !scene || !camera) return;
-      const dt = clock ? Math.min(clock.getDelta(), 0.05) : 0.016;
-      const t = clock ? clock.elapsedTime : 0;
+      const now = performance.now() * 0.001;
 
-      if (fanBladeGroup && state.pin6) {
-        fanBladeGroup.rotation.z -= dt * 11.5;
+      // 6번 선풍기 부드러운 가속/감속 회전
+      if (fanBladeGroup) {
+        const targetVel = state.pin6 ? 0.34 : 0;
+        fanSpinVelocity += (targetVel - fanSpinVelocity) * 0.08;
+        if (fanSpinVelocity > 0.001) {
+          fanBladeGroup.rotation.z -= fanSpinVelocity;
+        }
       }
 
-      if (buzzerWaveMesh) {
+      // 7번 피에조 부저 작동 시 음파 링 애니메이션
+      if (buzzerWaveRing) {
         if (state.pin7Freq > 0) {
-          const pulse = (t * 2.8) % 1;
-          buzzerWaveMesh.scale.setScalar(0.75 + pulse * 1.65);
-          buzzerWaveMesh.material.opacity = (1 - pulse) * 0.9;
+          const cycle = (now * 3.2) % 1;
+          const s = 1 + cycle * 1.4;
+          buzzerWaveRing.scale.set(s, s, 1);
+          buzzerWaveRing.material.opacity = (1 - cycle) * 0.85;
         } else {
-          buzzerWaveMesh.material.opacity = 0;
+          buzzerWaveRing.material.opacity = 0;
         }
       }
 
-      for (let i = 0; i < eaveLightMeshes.length; i++) {
-        const m = eaveLightMeshes[i];
-        const baseIntensity = state.isNightMode ? 1.15 : 0.55;
-        m.material.emissiveIntensity = baseIntensity + Math.sin(t * 2.6 + m.userData.phase) * 0.35;
-      }
+      // 지붕 처마 크리스마스 알전구 은은한 반짝임
+      fairyBulbMats.forEach(item => {
+        const base = state.nightMode ? 0.85 : 0.45;
+        item.mat.emissiveIntensity = base + Math.sin(now * 3.2 + item.phase) * 0.25;
+      });
 
+      // 함박눈 낙하
       if (snowPoints) {
-        snowPoints.visible = state.isSnowOn;
-        if (state.isSnowOn) {
-          const pos = snowPoints.geometry.attributes.position.array;
-          for (let i = 0; i < pos.length; i += 3) {
-            pos[i + 1] -= dt * 1.35;
-            pos[i] += Math.sin(t + i) * dt * 0.18;
-            if (pos[i + 1] < 0) {
-              pos[i + 1] = 11.5;
-            }
+        snowPoints.visible = state.snowOn;
+        if (state.snowOn) {
+          const posAttr = snowPoints.geometry.attributes.position;
+          for (let i = 0; i < posAttr.count; i++) {
+            let y = posAttr.getY(i) - 0.035;
+            let x = posAttr.getX(i) + Math.sin(now + i) * 0.004;
+            if (y < -0.2) y = 13.5;
+            posAttr.setY(i, y);
+            posAttr.setX(i, x);
           }
-          snowPoints.geometry.attributes.position.needsUpdate = true;
+          posAttr.needsUpdate = true;
         }
       }
 
-      renderer.render(scene, camera);
+      if (renderer && scene && camera) {
+        renderer.render(scene, camera);
+      }
     }
 
     // =========================================================================
-    // 5. 하드웨어 상태 ↔ 3D 조명 · HUD · 1번 탭 UI 동기화
+    // 5. 하드웨어 상태 ↔ 3D 조명 · HUD · 수동 탭 동기화 & 상단 환경 토글
     // =========================================================================
+    function setHudPill(elId, text, isActive, activeClass) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.textContent = text;
+      el.className = isActive
+        ? `px-1.5 py-0.5 rounded font-mono text-[11px] font-extrabold ${activeClass}`
+        : 'px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 font-mono text-[11px] font-extrabold';
+    }
+
+    function setManualIcon(elId, isActive, activeCls, idleCls) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.className = `w-11 h-11 rounded-2xl flex items-center justify-center text-2xl transition shrink-0 ${isActive ? activeCls : idleCls}`;
+    }
+
     function syncHardwareUI() {
+      // 4번 거실등 3D 반영
       if (houseInteriorLight && housePorchLight) {
-        houseInteriorLight.intensity = state.pin4 ? (state.isNightMode ? 4.4 : 2.9) : 0;
-        housePorchLight.intensity = state.pin4 ? (state.isNightMode ? 2.1 : 1.2) : 0;
+        houseInteriorLight.intensity = state.pin4 ? (state.nightMode ? 2.2 : 1.6) : 0;
+        housePorchLight.intensity = state.pin4 ? (state.nightMode ? 1.1 : 0.75) : 0;
       }
-      if (houseBulbMat) {
-        houseBulbMat.emissiveIntensity = state.pin4 ? 2.2 : 0;
-      }
-      windowGlowMats.forEach(mat => {
-        mat.opacity = state.pin4 ? (state.isNightMode ? 0.85 : 0.62) : 0;
+      houseGlowMats.forEach(m => {
+        m.emissiveIntensity = state.pin4 ? (state.nightMode ? 1.15 : 0.9) : 0;
+        m.color.setHex(state.pin4 ? 0xffdf8e : 0x2b1f16);
       });
 
-      if (towerLight) {
-        towerLight.intensity = state.pin5 ? (state.isNightMode ? 3.8 : 2.5) : 0;
+      // 5번 가로등 3D 반영
+      if (towerPointLight) {
+        towerPointLight.intensity = state.pin5 ? (state.nightMode ? 1.4 : 1.0) : 0;
       }
-      towerSlotMats.forEach(mat => {
-        mat.emissiveIntensity = state.pin5 ? 2.4 : 0;
-        mat.color.setHex(state.pin5 ? 0xfff3b0 : 0x3b2a1d);
+      towerSlotMats.forEach(m => {
+        m.emissiveIntensity = state.pin5 ? (state.nightMode ? 1.45 : 1.1) : 0;
+        m.color.setHex(state.pin5 ? 0xffe066 : 0x3b2a1e);
       });
       if (towerStarMat) {
-        towerStarMat.emissiveIntensity = state.pin5 ? 1.55 : (state.isNightMode ? 0.65 : 0.32);
+        towerStarMat.emissiveIntensity = state.pin5 ? 1.4 : 0.3;
       }
 
-      const setBadge = (id, isOn, textOn, textOff, activeCls) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.textContent = isOn ? textOn : textOff;
-        el.className = isOn
-          ? `px-1.5 py-0.5 rounded font-mono text-[11px] font-extrabold ${activeCls}`
-          : 'px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 font-mono text-[11px] font-extrabold';
-      };
+      // 좌하단 HUD 캡슐 상태 업데이트
+      setHudPill('hudBadge4', state.pin4 ? 'HIGH' : 'LOW', state.pin4, 'bg-amber-400 text-slate-950');
+      setHudPill('hudBadge5', state.pin5 ? 'HIGH' : 'LOW', state.pin5, 'bg-emerald-400 text-slate-950');
+      setHudPill('hudBadge6', state.pin6 ? 'PWM 150' : 'LOW', state.pin6, 'bg-sky-400 text-slate-950');
+      setHudPill('hudBadge7', state.pin7Freq > 0 ? `${state.pin7Freq}Hz` : 'noTone', state.pin7Freq > 0, 'bg-rose-500 text-white');
 
-      setBadge('hudBadge4', state.pin4, 'HIGH', 'LOW', 'bg-amber-400 text-slate-950');
-      setBadge('hudBadge5', state.pin5, 'HIGH', 'LOW', 'bg-emerald-400 text-slate-950');
-      setBadge('hudBadge6', state.pin6, 'HIGH', 'LOW', 'bg-sky-400 text-slate-950');
-      setBadge('hudBadge7', state.pin7Freq > 0, `${state.pin7Freq}Hz`, 'noTone', 'bg-rose-500 text-white');
+      const fanHudIcon = document.getElementById('hudFanIcon');
+      if (fanHudIcon) {
+        fanHudIcon.className = state.pin6 ? 'inline-block fan-spin-icon' : 'inline-block';
+      }
 
-      const fanIcon = document.getElementById('hudFanIcon');
-      if (fanIcon) fanIcon.classList.toggle('fan-spin-icon', state.pin6);
-
-      const setManualIcon = (id, on, onCls, offCls) => {
-        const el = document.getElementById(id);
-        if (el) el.className = `w-11 h-11 rounded-2xl flex items-center justify-center text-2xl transition shrink-0 ${on ? onCls : offCls}`;
-      };
+      // 1번 탭 아이콘 링 업데이트
       setManualIcon('manualIcon4', state.pin4, 'bg-amber-200 shadow-sm ring-2 ring-amber-400', 'bg-slate-100');
       setManualIcon('manualIcon5', state.pin5, 'bg-emerald-200 shadow-sm ring-2 ring-emerald-400', 'bg-slate-100');
-      setManualIcon('manualIcon6', state.pin6, 'bg-sky-200 shadow-sm ring-2 ring-sky-400 fan-spin-icon', 'bg-white border border-sky-200');
+      setManualIcon('manualIcon6', state.pin6, 'bg-sky-200 shadow-sm ring-2 ring-sky-400 fan-spin-icon', 'bg-slate-100');
       setManualIcon('manualIcon7', state.pin7Freq > 0, 'bg-rose-200 shadow-sm ring-2 ring-rose-400', 'bg-slate-100');
     }
 
-    function applyEnvironmentModes() {
-      if (scene && ambientLight && hemiLight && dirLight) {
-        if (state.isNightMode) {
-          scene.background.setHex(0x0b1220);
-          scene.fog.color.setHex(0x0b1220);
-          ambientLight.intensity = 0.24;
-          hemiLight.intensity = 0.16;
-          dirLight.intensity = 0.22;
-          if (starPoints) starPoints.material.opacity = 1.0;
-        } else {
-          scene.background.setHex(0x1e2c40);
-          scene.fog.color.setHex(0x1e2c40);
-          ambientLight.intensity = 0.72;
-          hemiLight.intensity = 0.52;
-          dirLight.intensity = 0.85;
-          if (starPoints) starPoints.material.opacity = 0.65;
-        }
-      }
-
-      const nightBtn = document.getElementById('btnToggleNight');
-      document.getElementById('nightIcon').textContent = state.isNightMode ? '☀️' : '🌙';
-      document.getElementById('nightLabel').textContent = state.isNightMode ? '밝은 모드로' : '밤 소등 모드';
-      nightBtn.className = state.isNightMode
-        ? 'bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold px-3 py-2 rounded-xl border border-amber-200 transition flex items-center gap-1.5 shadow-sm'
-        : 'bg-slate-900/55 hover:bg-slate-900/75 text-white text-xs font-bold px-3 py-2 rounded-xl border border-white/20 transition flex items-center gap-1.5 shadow-sm';
-
-      document.getElementById('snowLabel').textContent = state.isSnowOn ? '함박눈 ON' : '함박눈 OFF';
-      document.getElementById('soundIcon').textContent = state.isSoundOn ? '🔊' : '🔇';
-      document.getElementById('soundLabel').textContent = state.isSoundOn ? '소리 ON' : '음소거';
-
-      syncHardwareUI();
-    }
-
-    // =========================================================================
-    // 6. 헤더 컨트롤 · 수동 제어(Tab 1) · 탭 전환
-    // =========================================================================
-    window.manualControl = function(pin, isOn) {
+    window.manualControl = function(pin, turnOn) {
       if (state.isSimRunning) window.stopActiveSimulation();
-      if (pin === 4) state.pin4 = isOn;
-      else if (pin === 5) state.pin5 = isOn;
-      else if (pin === 6) state.pin6 = isOn;
-      else if (pin === 7) {
-        if (isOn) playPin7Tone(1800);
+      if (pin === 4) state.pin4 = Boolean(turnOn);
+      if (pin === 5) state.pin5 = Boolean(turnOn);
+      if (pin === 6) state.pin6 = Boolean(turnOn);
+      if (pin === 7) {
+        if (turnOn) playPin7Tone(523);
         else stopPin7Tone();
         return;
       }
@@ -1907,9 +1828,9 @@
 
     window.togglePinFromHud = function(pin) {
       if (pin === 4) window.manualControl(4, !state.pin4);
-      else if (pin === 5) window.manualControl(5, !state.pin5);
-      else if (pin === 6) window.manualControl(6, !state.pin6);
-      else if (pin === 7) window.manualControl(7, state.pin7Freq === 0);
+      if (pin === 5) window.manualControl(5, !state.pin5);
+      if (pin === 6) window.manualControl(6, !state.pin6);
+      if (pin === 7) window.manualControl(7, state.pin7Freq === 0);
     };
 
     window.resetAllPins = function() {
@@ -1922,20 +1843,66 @@
       showToast('모든 장치(4·5·6·7번)를 껐습니다.', '🔄');
     };
 
+    // 시점 초기화
+    document.getElementById('btnResetCamera').addEventListener('click', () => {
+      camOrbit.theta = DEFAULT_CAM.theta;
+      camOrbit.phi = DEFAULT_CAM.phi;
+      camOrbit.radius = DEFAULT_CAM.radius;
+      camOrbit.target.copy(DEFAULT_CAM.target);
+      updateCameraPosition();
+    });
+
+    // 밤 소등 모드 토글
+    document.getElementById('btnToggleNight').addEventListener('click', () => {
+      state.nightMode = !state.nightMode;
+      if (scene && ambientLight && mainDirLight) {
+        const bgHex = state.nightMode ? 0x0b1220 : 0x243247;
+        scene.background.setHex(bgHex);
+        scene.fog.color.setHex(bgHex);
+        ambientLight.intensity = state.nightMode ? 0.25 : 0.78;
+        mainDirLight.intensity = state.nightMode ? 0.28 : 0.92;
+      }
+      document.getElementById('nightIcon').textContent = state.nightMode ? '☀️' : '🌙';
+      document.getElementById('nightLabel').textContent = state.nightMode ? '교실 점등 모드' : '밤 소등 모드';
+      syncHardwareUI();
+    });
+
+    // 함박눈 토글
+    document.getElementById('btnToggleSnow').addEventListener('click', () => {
+      state.snowOn = !state.snowOn;
+      document.getElementById('snowLabel').textContent = state.snowOn ? '함박눈 ON' : '함박눈 OFF';
+    });
+
+    // 소리 토글
+    document.getElementById('btnToggleSound').addEventListener('click', () => {
+      state.soundOn = !state.soundOn;
+      document.getElementById('soundIcon').textContent = state.soundOn ? '🔊' : '🔇';
+      document.getElementById('soundLabel').textContent = state.soundOn ? '소리 ON' : '음소거';
+      if (!state.soundOn) {
+        stopRawOscillator();
+      } else if (state.pin7Freq > 0) {
+        playPin7Tone(state.pin7Freq);
+      }
+    });
+
+    // =========================================================================
+    // 6. 우측 3단계 탭 전환
+    // =========================================================================
     window.switchTab = function(tabId) {
       state.activeTab = tabId;
       document.querySelectorAll('.tab-content').forEach(el => {
         el.classList.toggle('hidden', el.id !== tabId);
       });
+
       document.querySelectorAll('.tab-nav-btn').forEach(btn => {
         const active = btn.dataset.tab === tabId;
-        const num = btn.querySelector('.tab-num');
+        const numSpan = btn.querySelector('.tab-num');
         if (active) {
           btn.className = 'tab-nav-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-white text-[#991b1b] shadow-sm border border-red-200';
-          if (num) num.className = 'tab-num w-5 h-5 rounded-full bg-[#991b1b] text-white text-[11px] flex items-center justify-center font-black';
+          if (numSpan) numSpan.className = 'tab-num w-5 h-5 rounded-full bg-[#991b1b] text-white text-[11px] flex items-center justify-center font-black';
         } else {
           btn.className = 'tab-nav-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:bg-white/70';
-          if (num) num.className = 'tab-num w-5 h-5 rounded-full bg-slate-400 text-white text-[11px] flex items-center justify-center font-black';
+          if (numSpan) numSpan.className = 'tab-num w-5 h-5 rounded-full bg-slate-400 text-white text-[11px] flex items-center justify-center font-black';
         }
       });
     };
@@ -1944,162 +1911,168 @@
       btn.addEventListener('click', () => window.switchTab(btn.dataset.tab));
     });
 
-    document.getElementById('btnToggleNight').addEventListener('click', () => {
-      state.isNightMode = !state.isNightMode;
-      applyEnvironmentModes();
-    });
-
-    document.getElementById('btnToggleSnow').addEventListener('click', () => {
-      state.isSnowOn = !state.isSnowOn;
-      applyEnvironmentModes();
-    });
-
-    document.getElementById('btnToggleSound').addEventListener('click', () => {
-      state.isSoundOn = !state.isSoundOn;
-      if (!state.isSoundOn) stopAudioOscillatorOnly();
-      else if (state.pin7Freq > 0) playPin7Tone(state.pin7Freq);
-      applyEnvironmentModes();
-    });
-
-    document.getElementById('btnResetCamera').addEventListener('click', () => {
-      Object.assign(camOrbit, DEFAULT_CAM);
-      updateCameraPosition();
-    });
-
     // =========================================================================
-    // 7. [TAB 2] 내가 추가할 점! (1~5모둠 협력 설계 & 테마 중복 체크 & 모아보기)
+    // 7. [TAB 2] 모둠별 협력 공유 보드 (Firebase smart-xmas 실시간 연동 + 로컬 폴백)
     // =========================================================================
     const LOCAL_BOARD_KEY = 'smart_xmas_shared_board_v3';
 
-    // 사용자 Firebase 프로젝트 설정 (구글 로그인 없이 익명 자동 연결)
-    const USER_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyByREP46yXaLcYS13a_LF3p6UdQXpGz9dA",
-      authDomain: "smart-xmas.firebaseapp.com",
-      projectId: "smart-xmas",
-      storageBucket: "smart-xmas.firebasestorage.app",
-      messagingSenderId: "482747311992",
-      appId: "1:482747311992:web:3e4fb6f6ee0fc07a468a8d"
-    };
-
-    let firestoreApi = null;
-    let firestoreCollectionRef = null;
-    let currentAuthUser = null;
-    let isUsingFirestore = false;
-
-    function loadLocalBoardItems() {
-      try {
-        const raw = localStorage.getItem(LOCAL_BOARD_KEY);
-        if (!raw) return [];
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (e) {
-        return [];
-      }
+    // 모둠 내 테마 중복 검사용 텍스트 정규화 (공백·특수문자·이모지 제거 후 비교)
+    function normalizeThemeText(str) {
+      const raw = String(str ?? '').trim().toLowerCase();
+      const cleaned = raw.replace(/[^0-9a-zA-Z가-힣]/g, '');
+      return cleaned || raw;
     }
 
-    function saveLocalBoardItems(items) {
+    // 같은 모둠 안에서 이미 선택된 테마(또는 동일 이름의 기타 테마)가 있는지 확인
+    function findDuplicateThemeInGroup(items, group, themeId, customTheme = '') {
+      const groupItems = items.filter(it => it.group === group);
+      if (themeId !== 'other') {
+        const targetTheme = THEMES.find(t => t.id === themeId);
+        const normTarget = targetTheme ? normalizeThemeText(targetTheme.label) : '';
+        return groupItems.find(it =>
+          it.themeId === themeId ||
+          (normTarget && it.customTheme && normalizeThemeText(it.customTheme) === normTarget)
+        ) || null;
+      }
+
+      const normNew = normalizeThemeText(customTheme);
+      if (!normNew) return null;
+      return groupItems.find(it => {
+        const normOldCustom = it.customTheme ? normalizeThemeText(it.customTheme) : '';
+        const normOldLabel = it.themeId !== 'other' ? normalizeThemeText(it.themeLabel) : '';
+        return (normOldCustom && normOldCustom === normNew) || (normOldLabel && normOldLabel === normNew);
+      }) || null;
+    }
+
+    // 현재 선택된 테마가 다른 모둠원에 의해 마감되면 자동으로 선택 가능한 다음 테마로 이동
+    function ensureAvailableThemeSelected() {
+      if (state.selectedThemeId === 'other') return;
+      const conflict = findDuplicateThemeInGroup(state.boardItems, state.selectedGroup, state.selectedThemeId);
+      if (!conflict) return;
+      const nextAvailable = THEMES.find(
+        t => t.id !== 'other' && !findDuplicateThemeInGroup(state.boardItems, state.selectedGroup, t.id)
+      );
+      state.selectedThemeId = nextAvailable ? nextAvailable.id : 'other';
+    }
+
+    function loadLocalBoardFallback() {
       try {
-        localStorage.setItem(LOCAL_BOARD_KEY, JSON.stringify(items));
+        const raw = localStorage.getItem(LOCAL_BOARD_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) state.boardItems = parsed;
+        }
+      } catch (e) {}
+    }
+
+    function saveLocalBoardFallback() {
+      try {
+        localStorage.setItem(LOCAL_BOARD_KEY, JSON.stringify(state.boardItems));
       } catch (e) {}
     }
 
     async function initSharedBoardBackend() {
       const statusBadge = document.getElementById('firebaseSyncStatus');
+      const helpBox = document.getElementById('syncErrorHelp');
+
       try {
-        const hasUserConfig = USER_FIREBASE_CONFIG && USER_FIREBASE_CONFIG.apiKey;
-        const hasEnvConfig = typeof __firebase_config !== 'undefined' && __firebase_config;
+        const [{ initializeApp, getApps }, { getAuth, signInAnonymously }, { getFirestore, collection, getDocs, addDoc, deleteDoc, doc, onSnapshot }] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js'),
+          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js')
+        ]);
 
-        if (hasUserConfig || hasEnvConfig) {
-          const [
-            { initializeApp },
-            { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged },
-            fsMod
-          ] = await Promise.all([
-            import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
-            import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
-            import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
-          ]);
+        let cfg = SMART_XMAS_FIREBASE_CONFIG;
+        if (typeof window.__firebase_config === 'string' && window.__firebase_config.trim()) {
+          try { cfg = JSON.parse(window.__firebase_config); } catch (e) {}
+        } else if (window.__firebase_config && typeof window.__firebase_config === 'object') {
+          cfg = window.__firebase_config;
+        }
 
-          firestoreApi = fsMod;
-          const configObj = hasUserConfig
-            ? USER_FIREBASE_CONFIG
-            : (typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config);
-          const appId = hasUserConfig
-            ? 'smart-xmas-house'
-            : (typeof __app_id !== 'undefined' && __app_id ? __app_id : 'smart-xmas-house');
+        const app = getApps().length ? getApps()[0] : initializeApp(cfg);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
 
-          const app = initializeApp(configObj);
-          const auth = getAuth(app);
-          const db = fsMod.getFirestore(app);
+        try {
+          await signInAnonymously(auth);
+        } catch (authErr) {
+          console.warn('익명 인증 경고 (Firestore 직접 연결 시도):', authErr);
+        }
 
-          if (!hasUserConfig && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            await signInWithCustomToken(auth, __initial_auth_token);
-          } else {
-            await signInAnonymously(auth);
-          }
+        const appNamespace = (typeof window.__app_id === 'string' && window.__app_id.trim())
+          ? window.__app_id.trim()
+          : 'smart-xmas';
+        const colRef = collection(db, 'artifacts', appNamespace, 'public', 'data', 'smartHouseIdeas');
 
-          onAuthStateChanged(auth, user => {
-            currentAuthUser = user;
-            if (!user) return;
-            firestoreCollectionRef = fsMod.collection(db, 'artifacts', appId, 'public', 'data', 'smartHouseIdeas');
-            fsMod.onSnapshot(
-              firestoreCollectionRef,
-              snapshot => {
-                const list = [];
-                snapshot.forEach(docSnap => {
-                  list.push({ id: docSnap.id, ...docSnap.data() });
-                });
-                list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-                state.boardItems = list;
-                isUsingFirestore = true;
-                statusBadge.textContent = '🟢 실시간 연동됨';
-                statusBadge.className = 'text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full';
-                refreshAllTab2Views();
-              },
-              () => {
-                activateLocalBoardFallback(statusBadge);
-              }
-            );
+        onSnapshot(colRef, snap => {
+          const rows = [];
+          snap.forEach(d => {
+            rows.push({ id: d.id, ...d.data() });
           });
-          return;
-        }
-      } catch (err) {
-        console.warn('실시간 보드 연결 실패, 브라우저 저장 모드로 전환합니다:', err?.message || err);
-      }
-      activateLocalBoardFallback(statusBadge);
-    }
-
-    function activateLocalBoardFallback(statusBadge) {
-      isUsingFirestore = false;
-      state.boardItems = loadLocalBoardItems().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      statusBadge.textContent = '💾 브라우저 저장 모드';
-      statusBadge.className = 'text-[10px] font-bold bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full';
-      refreshAllTab2Views();
-
-      window.addEventListener('storage', e => {
-        if (e.key === LOCAL_BOARD_KEY && !isUsingFirestore) {
-          state.boardItems = loadLocalBoardItems().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          rows.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          state.boardItems = rows;
+          state.useFirestore = true;
+          statusBadge.textContent = '🟢 실시간 연동됨';
+          statusBadge.className = 'text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full';
+          helpBox.classList.add('hidden');
           refreshAllTab2Views();
-        }
-      });
+        }, err => {
+          console.warn('Firestore 구독 폴백:', err);
+          activateLocalFallbackMode();
+        });
+
+        state.firestoreAddFn = async (itemObj) => {
+          const latestSnap = await getDocs(colRef);
+          const latestRows = [];
+          latestSnap.forEach(d => latestRows.push({ id: d.id, ...d.data() }));
+          const serverConflict = findDuplicateThemeInGroup(
+            latestRows,
+            itemObj.group,
+            itemObj.themeId,
+            itemObj.customTheme
+          );
+          if (serverConflict) {
+            const dupErr = new Error('DUPLICATE_THEME');
+            dupErr.code = 'DUPLICATE_THEME';
+            dupErr.conflictName = serverConflict.name || '다른 모둠원';
+            throw dupErr;
+          }
+          await addDoc(colRef, itemObj);
+        };
+        state.firestoreDeleteFn = async (docId) => {
+          await deleteDoc(doc(db, 'artifacts', appNamespace, 'public', 'data', 'smartHouseIdeas', docId));
+        };
+      } catch (e) {
+        console.warn('Firebase 초기화 폴백:', e);
+        activateLocalFallbackMode();
+      }
     }
 
-    function renderGroupSelector() {
+    function activateLocalFallbackMode() {
+      state.useFirestore = false;
+      const statusBadge = document.getElementById('firebaseSyncStatus');
+      statusBadge.textContent = '💾 브라우저 저장 모드';
+      statusBadge.className = 'text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full';
+      loadLocalBoardFallback();
+      refreshAllTab2Views();
+    }
+
+    function renderGroupButtons() {
       document.querySelectorAll('#groupButtonsWrap .group-btn').forEach(btn => {
-        const g = btn.dataset.group;
-        const active = g === state.selectedGroup;
-        if (active) {
-          btn.className = `group-btn py-2 px-1 rounded-xl text-xs font-extrabold border transition whitespace-nowrap ${GROUP_META[g].btnActive}`;
-        } else {
-          btn.className = 'group-btn py-2 px-1 rounded-xl text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition whitespace-nowrap';
-        }
+        const grp = btn.dataset.group;
+        const active = grp === state.selectedGroup;
+        const meta = GROUP_META[grp] || GROUP_META['1모둠'];
+        btn.className = active
+          ? `group-btn py-2 px-1 rounded-xl text-xs font-extrabold border transition whitespace-nowrap ${meta.btnActive}`
+          : 'group-btn py-2 px-1 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition whitespace-nowrap';
       });
 
-      const groupItems = state.boardItems.filter(it => it.group === state.selectedGroup);
+      const groupCount = state.boardItems.filter(it => it.group === state.selectedGroup).length;
       document.getElementById('groupStatusHeader').textContent = `📊 우리 모둠(${state.selectedGroup}) 테마 현황판`;
-      const countBadge = document.getElementById('groupMemberCountBadge');
-      countBadge.textContent = `현재 ${state.selectedGroup}: ${groupItems.length}건 / 4~5명`;
-      countBadge.className = `text-[11px] font-extrabold px-2 py-0.5 rounded-full border ${GROUP_META[state.selectedGroup].pill}`;
+      const badge = document.getElementById('groupMemberCountBadge');
+      const meta = GROUP_META[state.selectedGroup] || GROUP_META['1모둠'];
+      badge.textContent = `현재 ${state.selectedGroup}: ${groupCount}건 / 4~5명`;
+      badge.className = `text-[11px] font-extrabold px-2 py-0.5 rounded-full border ${meta.pill}`;
     }
 
     function renderGroupThemeStatus() {
@@ -2107,21 +2080,25 @@
       const groupItems = state.boardItems.filter(it => it.group === state.selectedGroup);
 
       container.innerHTML = THEMES.map(theme => {
-        const matched = groupItems.filter(it => it.themeId === theme.id);
         if (theme.id === 'other') {
+          const matchedOther = groupItems.filter(it => it.themeId === 'other');
+          const customSummary = matchedOther.length > 0
+            ? `등록됨: ${matchedOther.map(m => `${m.customTheme || '기타'}(${m.name})`).join(', ')}`
+            : '겹치지 않는 새 테마 직접 입력 가능';
           return `
-            <div class="px-2.5 py-1.5 rounded-lg border border-violet-200 bg-violet-50/70 flex items-center justify-between gap-1">
-              <span class="font-bold text-slate-800 truncate">${escapeHtml(theme.label)}</span>
-              <span class="text-[10px] font-extrabold text-violet-700 shrink-0">자유 (${matched.length}건)</span>
+            <div class="col-span-2 sm:col-span-3 px-2.5 py-1.5 rounded-lg border border-violet-200 bg-violet-50/70 flex items-center justify-between gap-2">
+              <span class="font-bold text-slate-800 shrink-0">${escapeHtml(theme.label)}</span>
+              <span class="text-[10px] font-extrabold text-violet-700 truncate">${escapeHtml(customSummary)}</span>
             </div>
           `;
         }
-        if (matched.length > 0) {
-          const names = matched.map(m => m.name).join(', ');
+
+        const conflict = findDuplicateThemeInGroup(state.boardItems, state.selectedGroup, theme.id);
+        if (conflict) {
           return `
-            <div class="px-2.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50 flex items-center justify-between gap-1" title="선택한 모둠원: ${escapeHtml(names)}">
-              <span class="font-bold text-slate-700 truncate">${escapeHtml(theme.label)}</span>
-              <span class="text-[10px] font-extrabold text-amber-800 shrink-0 truncate max-w-[72px]">🟠 ${escapeHtml(names)}</span>
+            <div class="px-2.5 py-1.5 rounded-lg border border-rose-200 bg-slate-100 flex items-center justify-between gap-1 opacity-80" title="이미 선택한 모둠원: ${escapeHtml(conflict.name)} (중복 선택 불가)">
+              <span class="font-bold text-slate-500 line-through truncate">${escapeHtml(theme.label)}</span>
+              <span class="text-[10px] font-extrabold text-rose-700 shrink-0 truncate max-w-[78px]">🔒 ${escapeHtml(conflict.name)}</span>
             </div>
           `;
         }
@@ -2136,121 +2113,127 @@
 
     function renderThemeChoices() {
       const grid = document.getElementById('themeChoiceGrid');
-      const groupItems = state.boardItems.filter(it => it.group === state.selectedGroup);
 
       grid.innerHTML = THEMES.map(theme => {
-        const isSelected = state.selectedThemeId === theme.id;
         const takenBy = theme.id !== 'other'
-          ? groupItems.find(it => it.themeId === theme.id)
+          ? findDuplicateThemeInGroup(state.boardItems, state.selectedGroup, theme.id)
           : null;
+        const isLocked = Boolean(takenBy);
+        const isSelected = !isLocked && state.selectedThemeId === theme.id;
+        const spanCls = theme.id === 'other' ? 'col-span-2 sm:col-span-3' : '';
 
-        const baseCls = isSelected
-          ? 'border-2 border-[#991b1b] bg-red-50 text-red-950 shadow-sm'
-          : takenBy
-            ? 'border border-amber-300 bg-amber-50/50 text-slate-600 hover:bg-amber-50'
+        const baseCls = isLocked
+          ? 'border border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed opacity-75'
+          : isSelected
+            ? 'border-2 border-[#991b1b] bg-red-50 text-red-950 shadow-sm'
             : 'border border-slate-200 bg-white text-slate-800 hover:border-slate-300 hover:bg-slate-50';
 
         return `
-          <button type="button" data-theme-id="${theme.id}" class="theme-pick-btn p-2 rounded-xl text-left transition ${baseCls}">
+          <button
+            type="button"
+            data-theme-id="${theme.id}"
+            data-locked="${isLocked ? '1' : '0'}"
+            data-taken-name="${takenBy ? escapeHtml(takenBy.name) : ''}"
+            ${isLocked ? 'aria-disabled="true"' : ''}
+            class="theme-pick-btn ${spanCls} p-2 rounded-xl text-left transition ${baseCls}"
+          >
             <div class="flex items-center justify-between gap-1">
-              <span class="text-xs font-extrabold truncate">${escapeHtml(theme.label)}</span>
-              ${takenBy ? `<span class="text-[10px] font-extrabold text-amber-800 bg-amber-200/70 px-1.5 py-0.5 rounded shrink-0">${escapeHtml(takenBy.name)}</span>` : ''}
+              <span class="text-xs font-extrabold truncate ${isLocked ? 'line-through text-slate-400' : ''}">${escapeHtml(theme.label)}</span>
+              ${takenBy ? `<span class="text-[10px] font-extrabold text-rose-700 bg-rose-100 border border-rose-200 px-1.5 py-0.5 rounded shrink-0">🔒 ${escapeHtml(takenBy.name)}</span>` : ''}
             </div>
-            <div class="text-[10px] text-slate-500 mt-0.5 truncate">${escapeHtml(theme.desc)}</div>
+            <div class="text-[10px] ${isLocked ? 'text-slate-400' : 'text-slate-500'} mt-0.5 truncate">
+              ${isLocked ? `${escapeHtml(state.selectedGroup)}에서 이미 선택 완료됨` : escapeHtml(theme.desc)}
+            </div>
           </button>
         `;
       }).join('');
 
+      document.getElementById('customThemeBox').classList.toggle('hidden', state.selectedThemeId !== 'other');
+
       grid.querySelectorAll('.theme-pick-btn').forEach(btn => {
         btn.addEventListener('click', () => {
+          if (btn.dataset.locked === '1') {
+            const takenName = btn.dataset.takenName || '다른 모둠원';
+            showToast(`이미 ${state.selectedGroup}의 [${takenName}] 학생이 선택한 테마입니다! 다른 테마를 골라 주세요.`, '🔒');
+            return;
+          }
           state.selectedThemeId = btn.dataset.themeId;
-          document.getElementById('customThemeBox').classList.toggle('hidden', state.selectedThemeId !== 'other');
           renderThemeChoices();
         });
       });
-
-      document.getElementById('customThemeBox').classList.toggle('hidden', state.selectedThemeId !== 'other');
     }
 
-    function renderBoardFilterControls() {
+    function createBoardCardHTML(item) {
+      const grpMeta = GROUP_META[item.group] || GROUP_META['1모둠'];
+      const themeObj = THEMES.find(t => t.id === item.themeId) || THEMES[0];
+      const themeLabel = item.customTheme
+        ? `✨ ${item.customTheme}`
+        : (item.themeLabel || themeObj.label);
+
+      return `
+        <div class="bg-white border border-slate-200 rounded-xl p-3 shadow-sm flex items-start justify-between gap-2.5">
+          <div class="space-y-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full border ${grpMeta.pill}">${escapeHtml(item.group)}</span>
+              <span class="text-xs font-black text-slate-900">${escapeHtml(item.name)}</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-md border ${themeObj.badge}">${escapeHtml(themeLabel)}</span>
+            </div>
+            <p class="text-xs text-slate-700 leading-relaxed break-words">${escapeHtml(item.description)}</p>
+          </div>
+          <button type="button" data-delete-board="${escapeHtml(item.id)}" class="text-slate-400 hover:text-rose-600 hover:bg-rose-50 px-1.5 py-0.5 rounded-lg text-xs font-extrabold transition shrink-0" title="삭제">
+            ✕
+          </button>
+        </div>
+      `;
+    }
+
+    function renderViewModeControls() {
       document.querySelectorAll('.view-mode-btn').forEach(btn => {
-        const active = btn.dataset.view === state.boardView;
+        const active = btn.dataset.view === state.boardViewMode;
         btn.className = active
           ? 'view-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-white text-[#991b1b] shadow-sm'
           : 'view-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900';
       });
 
       const chipWrap = document.getElementById('quickFilterChips');
-      if (state.boardView === 'all') {
+      if (state.boardViewMode === 'all') {
         chipWrap.classList.add('hidden');
         chipWrap.innerHTML = '';
         return;
       }
 
       chipWrap.classList.remove('hidden');
-      if (state.boardView === 'group') {
+      if (state.boardViewMode === 'group') {
         const options = ['ALL', ...GROUPS];
         chipWrap.innerHTML = options.map(opt => {
-          const active = state.filterGroup === opt;
-          const count = opt === 'ALL'
-            ? state.boardItems.length
-            : state.boardItems.filter(i => i.group === opt).length;
-          const label = opt === 'ALL' ? `전체 모둠 묶음 (${count})` : `${opt} (${count})`;
-          const cls = active
-            ? 'bg-[#991b1b] text-white border-[#991b1b]'
-            : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100';
-          return `<button type="button" data-fg="${opt}" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold border transition ${cls}">${label}</button>`;
+          const active = state.boardQuickFilter === opt;
+          const label = opt === 'ALL' ? '1~5모둠 전체 그룹핑' : `${opt} (${state.boardItems.filter(i => i.group === opt).length})`;
+          return `
+            <button type="button" data-chip="${opt}" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold border transition ${active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'}">
+              ${escapeHtml(label)}
+            </button>
+          `;
         }).join('');
-
-        chipWrap.querySelectorAll('[data-fg]').forEach(b => {
-          b.addEventListener('click', () => {
-            state.filterGroup = b.dataset.fg;
-            renderBoardFilterControls();
-            renderSharedBoardList();
-          });
-        });
-      } else if (state.boardView === 'theme') {
-        const options = [{ id: 'ALL', label: '전체 기능 묶음' }, ...THEMES];
+      } else if (state.boardViewMode === 'theme') {
+        const options = [{ id: 'ALL', label: '전체 테마 그룹핑' }, ...THEMES];
         chipWrap.innerHTML = options.map(opt => {
-          const active = state.filterTheme === opt.id;
-          const count = opt.id === 'ALL'
-            ? state.boardItems.length
-            : state.boardItems.filter(i => i.themeId === opt.id).length;
-          const cls = active
-            ? 'bg-[#991b1b] text-white border-[#991b1b]'
-            : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100';
-          return `<button type="button" data-ft="${opt.id}" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold border transition ${cls}">${escapeHtml(opt.label)} (${count})</button>`;
+          const active = state.boardQuickFilter === opt.id;
+          const cnt = opt.id === 'ALL' ? '' : ` (${state.boardItems.filter(i => i.themeId === opt.id).length})`;
+          return `
+            <button type="button" data-chip="${opt.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold border transition ${active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'}">
+              ${escapeHtml(opt.label + cnt)}
+            </button>
+          `;
         }).join('');
-
-        chipWrap.querySelectorAll('[data-ft]').forEach(b => {
-          b.addEventListener('click', () => {
-            state.filterTheme = b.dataset.ft;
-            renderBoardFilterControls();
-            renderSharedBoardList();
-          });
-        });
       }
-    }
 
-    function createBoardCardHtml(item) {
-      const gMeta = GROUP_META[item.group] || GROUP_META['1모둠'];
-      const tMeta = THEMES.find(t => t.id === item.themeId) || THEMES[0];
-      const themeText = item.themeLabel || tMeta.label;
-      return `
-        <div class="bg-white border border-slate-200 rounded-xl p-3 shadow-sm flex items-start justify-between gap-2.5">
-          <div class="space-y-1.5 min-w-0">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md border ${gMeta.pill}">${escapeHtml(item.group)}</span>
-              <span class="text-xs font-extrabold text-slate-900">${escapeHtml(item.name)}</span>
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-md border ${tMeta.badge}">${escapeHtml(themeText)}</span>
-            </div>
-            <p class="text-xs text-slate-700 leading-relaxed break-words">${escapeHtml(item.desc)}</p>
-          </div>
-          <button type="button" data-delete-id="${escapeHtml(item.id)}" class="text-slate-400 hover:text-rose-600 text-xs font-bold px-1.5 py-0.5 rounded-lg hover:bg-rose-50 transition shrink-0" title="삭제">
-            ✕
-          </button>
-        </div>
-      `;
+      chipWrap.querySelectorAll('[data-chip]').forEach(b => {
+        b.addEventListener('click', () => {
+          state.boardQuickFilter = b.dataset.chip;
+          renderViewModeControls();
+          renderSharedBoardList();
+        });
+      });
     }
 
     function renderSharedBoardList() {
@@ -2260,152 +2243,83 @@
       if (state.boardItems.length === 0) {
         listEl.innerHTML = `
           <div class="bg-slate-50 border border-dashed border-slate-300 rounded-2xl p-6 text-center space-y-1">
-            <div class="text-xl">🎄</div>
-            <p class="text-xs font-extrabold text-slate-700">아직 등록된 스마트 기능이 없습니다.</p>
-            <p class="text-[11px] text-slate-500">모둠원들과 테마가 겹치지 않게 상의한 뒤 첫 번째 아이디어를 등록해 보세요!</p>
+            <p class="text-xs font-extrabold text-slate-700">아직 등록된 모둠 아이디어가 없습니다.</p>
+            <p class="text-[11px] text-slate-500">우리 모둠(1~5모둠)과 이름을 적고 첫 번째 스마트 하우스 기능을 등록해 보세요!</p>
           </div>
         `;
         return;
       }
 
-      if (state.boardView === 'all') {
-        listEl.innerHTML = state.boardItems.map(createBoardCardHtml).join('');
-      } else if (state.boardView === 'group') {
-        const targetGroups = state.filterGroup === 'ALL' ? GROUPS : [state.filterGroup];
-        listEl.innerHTML = targetGroups.map(gName => {
-          const items = state.boardItems.filter(it => it.group === gName);
-          const gMeta = GROUP_META[gName] || GROUP_META['1모둠'];
+      if (state.boardViewMode === 'all') {
+        listEl.innerHTML = state.boardItems.map(createBoardCardHTML).join('');
+      } else if (state.boardViewMode === 'group') {
+        const targetGroups = state.boardQuickFilter === 'ALL'
+          ? GROUPS
+          : GROUPS.filter(g => g === state.boardQuickFilter);
+
+        listEl.innerHTML = targetGroups.map(grp => {
+          const items = state.boardItems.filter(i => i.group === grp);
+          const meta = GROUP_META[grp] || GROUP_META['1모둠'];
           return `
-            <div class="rounded-2xl border p-3 space-y-2 ${gMeta.box}">
+            <div class="rounded-2xl border p-3 space-y-2 ${meta.box}">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-black text-slate-900">🚩 ${gName} 아이디어 모음</span>
-                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full border ${gMeta.pill}">${items.length}명 등록</span>
+                <span class="text-xs font-black text-slate-900">${escapeHtml(grp)} 아이디어 모음</span>
+                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full border ${meta.pill}">${items.length}건</span>
               </div>
               ${items.length > 0
-                ? `<div class="space-y-2">${items.map(createBoardCardHtml).join('')}</div>`
-                : `<p class="text-[11px] text-slate-500 py-2 text-center">아직 ${gName}에 등록된 기능이 없습니다.</p>`}
+                ? `<div class="space-y-2">${items.map(createBoardCardHTML).join('')}</div>`
+                : `<p class="text-[11px] text-slate-500 py-2 text-center">아직 등록된 아이디어가 없습니다.</p>`}
             </div>
           `;
         }).join('');
-      } else if (state.boardView === 'theme') {
-        const targetThemes = state.filterTheme === 'ALL'
+      } else {
+        const targetThemes = state.boardQuickFilter === 'ALL'
           ? THEMES
-          : THEMES.filter(t => t.id === state.filterTheme);
-        listEl.innerHTML = targetThemes.map(tObj => {
-          const items = state.boardItems.filter(it => it.themeId === tObj.id);
+          : THEMES.filter(t => t.id === state.boardQuickFilter);
+
+        listEl.innerHTML = targetThemes.map(th => {
+          const items = state.boardItems.filter(i => i.themeId === th.id);
           return `
             <div class="rounded-2xl border border-slate-200 bg-slate-50/80 p-3 space-y-2">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-md border ${tObj.badge}">${escapeHtml(tObj.label)}</span>
-                <span class="text-[11px] font-bold text-slate-600">${items.length}건</span>
+                <span class="text-xs font-black text-slate-900">${escapeHtml(th.label)}</span>
+                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md border ${th.badge}">${items.length}건</span>
               </div>
               ${items.length > 0
-                ? `<div class="space-y-2">${items.map(createBoardCardHtml).join('')}</div>`
-                : `<p class="text-[11px] text-slate-400 py-1.5 text-center">이 테마로 등록된 아이디어가 아직 없습니다.</p>`}
+                ? `<div class="space-y-2">${items.map(createBoardCardHTML).join('')}</div>`
+                : `<p class="text-[11px] text-slate-500 py-2 text-center">이 테마를 선택한 모둠원이 아직 없습니다.</p>`}
             </div>
           `;
         }).join('');
       }
 
-      listEl.querySelectorAll('[data-delete-id]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const targetId = btn.dataset.deleteId;
-          const found = state.boardItems.find(x => String(x.id) === String(targetId));
-          const titleLabel = found ? `${found.group} ${found.name}` : '선택한 항목';
-          showConfirmModal('공유 보드 항목 삭제', `[${titleLabel}] 아이디어를 보드에서 삭제할까요?`, async () => {
-            if (isUsingFirestore && firestoreApi && firestoreCollectionRef && currentAuthUser) {
-              try {
-                await firestoreApi.deleteDoc(firestoreApi.doc(firestoreCollectionRef, targetId));
-                showToast('공유 보드에서 삭제했습니다.', '🗑️');
-              } catch (e) {
-                showToast('삭제 중 오류가 발생했습니다.', '⚠️');
-              }
-            } else {
-              state.boardItems = state.boardItems.filter(x => String(x.id) !== String(targetId));
-              saveLocalBoardItems(state.boardItems);
-              refreshAllTab2Views();
-              showToast('공유 보드에서 삭제했습니다.', '🗑️');
+      listEl.querySelectorAll('[data-delete-board]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.deleteBoard;
+          if (state.useFirestore && state.firestoreDeleteFn) {
+            try {
+              await state.firestoreDeleteFn(id);
+              showToast('공유 보드 카드를 삭제했습니다.', '🗑️');
+            } catch (e) {
+              showToast('삭제 중 오류가 발생했습니다.', '⚠️');
             }
-          });
+          } else {
+            state.boardItems = state.boardItems.filter(it => it.id !== id);
+            saveLocalBoardFallback();
+            refreshAllTab2Views();
+            showToast('공유 보드 카드를 삭제했습니다.', '🗑️');
+          }
         });
       });
     }
 
     function refreshAllTab2Views() {
-      renderGroupSelector();
+      ensureAvailableThemeSelected();
+      renderGroupButtons();
       renderGroupThemeStatus();
       renderThemeChoices();
-      renderBoardFilterControls();
+      renderViewModeControls();
       renderSharedBoardList();
-    }
-
-    async function handleRegisterBoardItem() {
-      const nameEl = document.getElementById('studentNameInput');
-      const descEl = document.getElementById('ideaDescInput');
-      const customEl = document.getElementById('customThemeInput');
-
-      const name = nameEl.value.trim();
-      const desc = descEl.value.trim();
-      const customTheme = customEl.value.trim();
-
-      if (!name) {
-        showToast('이름을 입력해 주세요!', '✍️');
-        nameEl.focus();
-        return;
-      }
-      if (state.selectedThemeId === 'other' && !customTheme) {
-        showToast('기타 테마명을 직접 입력해 주세요!', '✨');
-        customEl.focus();
-        return;
-      }
-      if (!desc) {
-        showToast('내가 만들 스마트 기능 설명을 적어 주세요!', '💡');
-        descEl.focus();
-        return;
-      }
-
-      if (state.selectedThemeId !== 'other') {
-        const duplicate = state.boardItems.find(
-          it => it.group === state.selectedGroup && it.themeId === state.selectedThemeId
-        );
-        if (duplicate) {
-          showToast(`${state.selectedGroup}에서 이미 [${duplicate.name}] 친구가 선택한 테마예요! 다른 테마나 '기타'를 골라보세요.`, '🤝');
-          return;
-        }
-      }
-
-      const themeMeta = THEMES.find(t => t.id === state.selectedThemeId) || THEMES[0];
-      const themeLabel = state.selectedThemeId === 'other'
-        ? `✨ 기타(${customTheme})`
-        : themeMeta.label;
-
-      const payload = {
-        group: state.selectedGroup,
-        name,
-        themeId: state.selectedThemeId,
-        themeLabel,
-        desc,
-        createdAt: Date.now()
-      };
-
-      if (isUsingFirestore && firestoreApi && firestoreCollectionRef && currentAuthUser) {
-        try {
-          await firestoreApi.addDoc(firestoreCollectionRef, payload);
-          descEl.value = '';
-          if (state.selectedThemeId === 'other') customEl.value = '';
-          showToast(`${state.selectedGroup} 공유 보드에 등록되었습니다!`, '📌');
-        } catch (e) {
-          showToast('등록 중 네트워크 오류가 발생했습니다.', '⚠️');
-        }
-      } else {
-        const localItem = { id: 'local_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), ...payload };
-        state.boardItems.unshift(localItem);
-        saveLocalBoardItems(state.boardItems);
-        descEl.value = '';
-        if (state.selectedThemeId === 'other') customEl.value = '';
-        refreshAllTab2Views();
-        showToast(`${state.selectedGroup} 공유 보드에 등록되었습니다!`, '📌');
-      }
     }
 
     document.querySelectorAll('#groupButtonsWrap .group-btn').forEach(btn => {
@@ -2417,22 +2331,109 @@
 
     document.querySelectorAll('.view-mode-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        state.boardView = btn.dataset.view;
-        renderBoardFilterControls();
+        state.boardViewMode = btn.dataset.view;
+        state.boardQuickFilter = 'ALL';
+        renderViewModeControls();
         renderSharedBoardList();
       });
     });
 
-    document.getElementById('btnRegisterBoard').addEventListener('click', handleRegisterBoardItem);
-    document.getElementById('ideaDescInput').addEventListener('keydown', e => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        handleRegisterBoardItem();
+    document.getElementById('btnRegisterBoard').addEventListener('click', async () => {
+      const registerBtn = document.getElementById('btnRegisterBoard');
+      if (registerBtn.disabled) return;
+
+      const nameInput = document.getElementById('studentNameInput');
+      const descInput = document.getElementById('ideaDescInput');
+      const customInput = document.getElementById('customThemeInput');
+
+      const name = nameInput.value.trim();
+      const description = descInput.value.trim();
+      const customTheme = state.selectedThemeId === 'other' ? customInput.value.trim() : '';
+
+      if (!name) {
+        showToast('이름을 입력해 주세요!', '✏️');
+        nameInput.focus();
+        return;
+      }
+      if (state.selectedThemeId === 'other' && !customTheme) {
+        showToast('기타 테마명을 간단히 입력해 주세요!', '✨');
+        customInput.focus();
+        return;
+      }
+      if (!description) {
+        showToast('내가 만들 스마트 기능 설명을 적어 주세요!', '💡');
+        descInput.focus();
+        return;
+      }
+
+      // 같은 모둠 내 테마 중복 사전 차단 (기타 자유 테마 동일 명칭 우회 입력도 차단)
+      const duplicateInGroup = findDuplicateThemeInGroup(
+        state.boardItems,
+        state.selectedGroup,
+        state.selectedThemeId,
+        customTheme
+      );
+      if (duplicateInGroup) {
+        showToast(
+          `이미 ${state.selectedGroup}의 [${duplicateInGroup.name}] 학생이 등록한 테마입니다! 다른 테마를 골라 주세요.`,
+          '🔒'
+        );
+        if (state.selectedThemeId === 'other') {
+          customInput.focus();
+        } else {
+          refreshAllTab2Views();
+        }
+        return;
+      }
+
+      const themeObj = THEMES.find(t => t.id === state.selectedThemeId) || THEMES[0];
+      const payload = {
+        group: state.selectedGroup,
+        name,
+        themeId: themeObj.id,
+        themeLabel: themeObj.label,
+        customTheme,
+        description,
+        createdAt: Date.now()
+      };
+
+      registerBtn.disabled = true;
+      try {
+        if (state.useFirestore && state.firestoreAddFn) {
+          try {
+            await state.firestoreAddFn(payload);
+            descInput.value = '';
+            if (customInput) customInput.value = '';
+            showToast(`${state.selectedGroup} ${name} 학생의 아이디어가 실시간 보드에 등록되었습니다!`, '📌');
+          } catch (e) {
+            if (e && e.code === 'DUPLICATE_THEME') {
+              showToast(
+                `이미 ${state.selectedGroup}의 [${e.conflictName}] 학생이 먼저 등록한 테마입니다! 다른 테마를 선택해 주세요.`,
+                '🔒'
+              );
+              refreshAllTab2Views();
+              return;
+            }
+            showToast('실시간 등록에 실패해 브라우저에 임시 저장합니다.', '⚠️');
+            state.boardItems.unshift({ id: 'local_' + Date.now(), ...payload });
+            saveLocalBoardFallback();
+            refreshAllTab2Views();
+          }
+        } else {
+          state.boardItems.unshift({ id: 'local_' + Date.now(), ...payload });
+          saveLocalBoardFallback();
+          descInput.value = '';
+          if (customInput) customInput.value = '';
+          refreshAllTab2Views();
+          showToast(`${state.selectedGroup} ${name} 학생의 아이디어가 등록되었습니다!`, '📌');
+        }
+      } finally {
+        registerBtn.disabled = false;
       }
     });
 
     // =========================================================================
-    // 8. [TAB 3] 기능 설정 빌더 (선풍기 제외: 4번 거실등 · 5번 가로등 · 7번 부저 · delay)
+    // 8. [TAB 3] 기능 설정 빌더 (4·5번 조명 · 6번 선풍기 PWM · 7번 부저 · delay)
     // =========================================================================
     const LOCAL_SLOT3_KEY = 'smart_xmas_slot3_blocks_v3';
 
@@ -2442,7 +2443,7 @@
         if (!raw) return;
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) {
-          state.slot3Blocks = parsed.filter(b => !(b.type === 'led' && Number(b.pin) === 6));
+          state.slot3Blocks = parsed;
         }
       } catch (e) {}
     }
@@ -2540,26 +2541,37 @@
       document.querySelectorAll('#deviceTabButtons .device-pick-btn').forEach(btn => {
         const active = btn.dataset.device === state.builderDevice;
         btn.className = active
-          ? 'device-pick-btn py-2 px-2 rounded-xl text-xs font-extrabold border-2 border-[#991b1b] bg-red-50 text-red-950 shadow-sm transition'
-          : 'device-pick-btn py-2 px-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition';
+          ? 'device-pick-btn flex-1 min-w-[92px] py-2 px-2 rounded-xl text-xs font-extrabold border-2 border-[#991b1b] bg-red-50 text-red-950 shadow-sm transition whitespace-nowrap'
+          : 'device-pick-btn flex-1 min-w-[92px] py-2 px-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition whitespace-nowrap';
       });
 
-      const isLed = state.builderDevice === 'pin4' || state.builderDevice === 'pin5';
+      const isBinaryOut = state.builderDevice === 'pin4' || state.builderDevice === 'pin5' || state.builderDevice === 'pin6';
       const isBuzzer = state.builderDevice === 'pin7';
       const isDelay = state.builderDevice === 'delay';
 
-      document.getElementById('optPanelLed').classList.toggle('hidden', !isLed);
+      document.getElementById('optPanelLed').classList.toggle('hidden', !isBinaryOut);
       document.getElementById('optPanelBuzzer').classList.toggle('hidden', !isBuzzer);
       document.getElementById('optPanelDelay').classList.toggle('hidden', !isDelay);
 
-      if (isLed) {
-        const label = state.builderDevice === 'pin4' ? '💡 4번 거실등' : '🌲 5번 가로등';
+      if (isBinaryOut) {
+        const isFan = state.builderDevice === 'pin6';
+        const label = state.builderDevice === 'pin4'
+          ? '💡 4번 거실등'
+          : state.builderDevice === 'pin5'
+            ? '🌲 5번 가로등'
+            : '🌀 6번 선풍기';
         document.getElementById('ledOptionTitle').textContent = `${label} 상태 선택`;
+        document.getElementById('fanPwmHintBadge').classList.toggle('hidden', !isFan);
 
         const highBtn = document.getElementById('btnLedHigh');
         const lowBtn = document.getElementById('btnLedLow');
+        highBtn.textContent = isFan ? '🌀 회전 켜기 (PWM 150)' : '☀️ 켜기 (HIGH)';
+        lowBtn.textContent = isFan ? '⏹ 정지 끄기 (절전 OFF)' : '🌑 끄기 (LOW · 절전)';
+
         if (state.builderLedState === 'HIGH') {
-          highBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold border-2 border-amber-400 bg-amber-50 text-amber-950 transition';
+          highBtn.className = isFan
+            ? 'py-2.5 px-3 rounded-xl text-xs font-extrabold border-2 border-sky-500 bg-sky-50 text-sky-950 transition'
+            : 'py-2.5 px-3 rounded-xl text-xs font-extrabold border-2 border-amber-400 bg-amber-50 text-amber-950 transition';
           lowBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 transition';
         } else {
           highBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 transition';
@@ -2597,6 +2609,8 @@
         hintEl.textContent = `(4번 거실등 ${state.builderLedState === 'HIGH' ? '켜기' : '끄기'})`;
       } else if (state.builderDevice === 'pin5') {
         hintEl.textContent = `(5번 가로등 ${state.builderLedState === 'HIGH' ? '켜기' : '끄기'})`;
+      } else if (state.builderDevice === 'pin6') {
+        hintEl.textContent = `(6번 선풍기 ${state.builderLedState === 'HIGH' ? '켜기 · PWM 150' : '끄기'})`;
       } else if (state.builderDevice === 'pin7') {
         if (state.builderBuzzerMode === 'notone') {
           hintEl.textContent = '(7번 부저 소리 끄기 noTone)';
@@ -2652,6 +2666,8 @@
       if (state.builderDevice === 'pin4' || state.builderDevice === 'pin5') {
         const pin = state.builderDevice === 'pin4' ? 4 : 5;
         newBlock = { id: uid, type: 'led', pin, state: state.builderLedState };
+      } else if (state.builderDevice === 'pin6') {
+        newBlock = { id: uid, type: 'fan', pin: 6, state: state.builderLedState };
       } else if (state.builderDevice === 'pin7') {
         if (state.builderBuzzerMode === 'notone') {
           newBlock = { id: uid, type: 'notone' };
@@ -2681,6 +2697,15 @@
     });
 
     function describeBlock(block) {
+      if (block.type === 'fan' || (block.type === 'led' && Number(block.pin) === 6)) {
+        const isOn = block.state === 'HIGH';
+        return {
+          icon: '🌀',
+          title: `6번 선풍기 ${isOn ? '켜기 (PWM 150 소프트 스타트)' : '끄기 (정지 · 절전)'}`,
+          code: isOn ? 'turnFanOn(150);' : 'turnFanOff();',
+          badgeCls: isOn ? 'bg-sky-100 text-sky-950 border-sky-300' : 'bg-slate-200 text-slate-700 border-slate-300'
+        };
+      }
       if (block.type === 'led') {
         const isOn = block.state === 'HIGH';
         const name = block.pin === 4 ? '4번 거실등' : '5번 가로등';
@@ -2730,7 +2755,7 @@
         container.innerHTML = `
           <div class="bg-slate-50 border border-dashed border-slate-300 rounded-2xl p-5 text-center space-y-1">
             <p class="text-xs font-extrabold text-slate-700">⭐ 슬롯 3이 비어 있습니다.</p>
-            <p class="text-[11px] text-slate-500">위에서 4번 거실등, 5번 가로등, 7번 부저, 시간 대기를 골라 [+ 추가]를 눌러 보세요!</p>
+            <p class="text-[11px] text-slate-500">위에서 4번 거실등, 5번 가로등, 6번 선풍기, 7번 부저, 시간 대기를 골라 [+ 추가]를 눌러 보세요!</p>
           </div>
         `;
         return;
@@ -2839,6 +2864,7 @@
 
       state.pin4 = false;
       state.pin5 = false;
+      state.pin6 = false;
       stopPin7Tone();
       syncHardwareUI();
 
@@ -2858,7 +2884,12 @@
         renderBlockList();
 
         const blk = blocks[i];
-        if (blk.type === 'led') {
+        if (blk.type === 'fan' || (blk.type === 'led' && Number(blk.pin) === 6)) {
+          state.pin6 = blk.state === 'HIGH';
+          syncHardwareUI();
+          const ok = await sleepSim(state.pin6 ? 140 : 120, token);
+          if (!ok) break;
+        } else if (blk.type === 'led') {
           if (blk.pin === 4) state.pin4 = blk.state === 'HIGH';
           if (blk.pin === 5) state.pin5 = blk.state === 'HIGH';
           syncHardwareUI();
@@ -2903,7 +2934,9 @@
       state.simRunToken++;
       state.isSimRunning = false;
       state.runningIndex = -1;
+      state.pin6 = false;
       stopPin7Tone();
+      syncHardwareUI();
       document.getElementById('simRunningBadge').classList.add('hidden');
       document.getElementById('btnRun3D').classList.remove('hidden');
       document.getElementById('btnStop3D').classList.add('hidden');
@@ -2911,7 +2944,7 @@
     };
 
     // =========================================================================
-    // 10. 아두이노(.ino) C++ 코드 실시간 생성 & 클립보드 복사 (핀 4, 5, 7 전용)
+    // 10. 아두이노(.ino) C++ 코드 실시간 생성 & 클립보드 복사 (핀 4, 5, 6 PWM, 7 제어)
     // =========================================================================
     function convertBlocksToCpp(blocks, indent = '  ') {
       if (!blocks || blocks.length === 0) {
@@ -2919,7 +2952,13 @@
       }
       const lines = [];
       blocks.forEach(blk => {
-        if (blk.type === 'led') {
+        if (blk.type === 'fan' || (blk.type === 'led' && Number(blk.pin) === 6)) {
+          if (blk.state === 'HIGH') {
+            lines.push(`${indent}turnFanOn(150); // 6번 선풍기 켜기 (PWM 150 소프트 스타트)`);
+          } else {
+            lines.push(`${indent}turnFanOff(); // 6번 선풍기 끄기(절전)`);
+          }
+        } else if (blk.type === 'led') {
           const desc = blk.pin === 4 ? '4번 거실등' : '5번 가로등';
           const act = blk.state === 'HIGH' ? '켜기' : '끄기(절전)';
           lines.push(`${indent}digitalWrite(${blk.pin}, ${blk.state}); // ${desc} ${act}`);
@@ -2946,27 +2985,47 @@
     function generateFullInoCode() {
       return `/*
  * 🎄 에너지 절약형 스마트 크리스마스 하우스
- * 사용 핀: 4번(거실등 LED), 5번(가로등 LED), 7번(피에조 부저)
+ * 사용 핀: 4번(거실등 LED), 5번(가로등 LED), 6번(선풍기 ~6 PWM), 7번(피에조 부저)
  * 시리얼 모니터 설정: 9600 보드레이트 / [줄 바꿈 없음] 권장
  *   - '3' 입력: ⭐ 내가 만든 슬롯 3 스마트 기능 실행!
  *   - '1' 입력: 예시 1 (절전 타이머)
  *   - '2' 입력: 예시 2 (징글벨 & 조명쇼)
  *   - 'a'/'b': 4번 거실등 켜기/끄기 | 'c'/'d': 5번 가로등 켜기/끄기
- *   - 'g'/'h': 7번 부저 경보음/끄기 | '0': 전체 끄기
+ *   - 'e'/'f': 6번 선풍기 켜기(PWM 150)/끄기 | 'g'/'h': 7번 부저 켜기/끄기
+ *   - '0': 전체 끄기
  */
 
 const int PIN_LIVING_LED = 4; // 4번 거실등
 const int PIN_STREET_LED = 5; // 5번 가로등
+const int PIN_FAN        = 6; // 6번 선풍기 (~6 PWM 핀)
 const int PIN_BUZZER     = 7; // 7번 피에조 부저
+
+// 보드 리셋(찔끔 현상)을 방지하는 6번 선풍기 소프트 스타트 함수
+void turnFanOn(int targetSpeed = 150) {
+  analogWrite(PIN_FAN, 100);
+  delay(40);
+  analogWrite(PIN_FAN, 130);
+  delay(40);
+  analogWrite(PIN_FAN, 165); // 초기 정지 마찰 돌파
+  delay(60);
+  analogWrite(PIN_FAN, targetSpeed); // 검증된 PWM 150 속도 유지
+}
+
+void turnFanOff() {
+  analogWrite(PIN_FAN, 0);
+  digitalWrite(PIN_FAN, LOW);
+}
 
 void setup() {
   Serial.begin(9600);
   pinMode(PIN_LIVING_LED, OUTPUT);
   pinMode(PIN_STREET_LED, OUTPUT);
+  pinMode(PIN_FAN, OUTPUT);
   pinMode(PIN_BUZZER, OUTPUT);
 
   digitalWrite(PIN_LIVING_LED, LOW);
   digitalWrite(PIN_STREET_LED, LOW);
+  turnFanOff();
   noTone(PIN_BUZZER);
 
   Serial.println("=== 스마트 크리스마스 하우스 준비 완료! ===");
@@ -3010,11 +3069,16 @@ void loop() {
       digitalWrite(PIN_STREET_LED, HIGH);
     } else if (cmd == 'd') {
       digitalWrite(PIN_STREET_LED, LOW);
+    } else if (cmd == 'e') {
+      turnFanOn(150);
+    } else if (cmd == 'f') {
+      turnFanOff();
     } else if (cmd == 'g') {
-      tone(PIN_BUZZER, 1800);
+      tone(PIN_BUZZER, 523);
     } else if (cmd == 'h') {
       noTone(PIN_BUZZER);
     } else if (cmd == '0') {
+      turnFanOff();
       digitalWrite(PIN_LIVING_LED, LOW);
       digitalWrite(PIN_STREET_LED, LOW);
       noTone(PIN_BUZZER);
@@ -3076,6 +3140,7 @@ void loop() {
 
       loadSlot3Blocks();
       initThreeJS();
+      syncHardwareUI();
       animateScene();
 
       refreshAllTab2Views();
